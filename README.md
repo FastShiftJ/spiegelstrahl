@@ -1,6 +1,12 @@
 # Spiegelstrahl
 
-Ein Laser-Rätsel für den Browser von Fast-Shift_J Studios. Drehe Spiegel und verschiebe lose Spiegel, bis der Strahl alle Kristalle trifft. 15 Level, bis zu 3 Sterne pro Level.
+Ein Laser-Rätsel für den Browser von Fast-Shift_J Studios. Drehe Spiegel und verschiebe lose Spiegel, bis der Strahl alle Kristalle trifft. 35 Level in vier Kapiteln, bis zu 3 Sterne pro Level.
+
+- **Farben:** Prismen teilen den Strahl. Aus Sicht des Strahls biegt Rot nach links ab, Grün läuft geradeaus, Blau biegt nach rechts ab. Farbige Kristalle nehmen nur ihre Farbe an.
+- **Portale, halbdurchlässige Spiegel und Türen:** Eine Tür öffnet sich, sobald ihr Schlüsselkristall leuchtet.
+- **Zwei Laser und Schiebewände:** Schiebewände bewegen sich nur auf ihrer Schiene.
+- **Tagesrätsel:** jeden Tag eines, für alle gleich, mit Zähler für Tage in Folge. Der Vorrat umfasst 364 Rätsel und beginnt danach von vorn.
+- **Editor:** eigene Rätsel bauen, testen und per Code teilen.
 
 ## Spielen
 
@@ -18,4 +24,4 @@ Ein Tipp kostet einen Zug, Rückgängig gibt den Zug zurück. Drei Sterne gibt e
 node pruefen.mjs
 ```
 
-Das Programm liest die Level aus `index.html` und beweist per Breitensuche, dass jedes lösbar ist und wie viele Züge mindestens nötig sind.
+Das Programm liest die Rätsel aus `index.html` und beweist durch vollständige Suche, dass jedes Level und jedes Tagesrätsel lösbar ist und wie viele Züge mindestens nötig sind.
