@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Spiegelstrahl</title>
+<meta name="claude:search" content="Spiegelstrahl ist ein Laser-Rätsel von Fast-Shift_J Studios. Auf einem Raster dreht man Spiegel durch Antippen und zieht lose Spiegel auf freie Felder, bis der orange Laserstrahl alle Kristalle trifft. 15 Level mit Sternen, Rückgängig, Neustart und Tipp, dunkler Neon-Look. Laser puzzle game, light beam and mirror logic game, Browserspiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b090d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Tilt+Neon&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b090d;--plate:#1b1720;--line:#3a3244;--ink:#f6efe9;--dim:#b3a8b9;--or:#ff7a1a;--gem:#5af0de;--vio:#b79cff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Hanken Grotesk',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ol{margin:0;padding:0}
+h1,h2{font-family:'Tilt Neon','Hanken Grotesk',system-ui,sans-serif;font-weight:400;line-height:1.05}
+h1{font-size:clamp(38px,8vw,60px);color:#ffe9d8;text-shadow:0 0 .06em #ffb27a,0 0 .28em var(--or),0 0 .8em #ff7a1a80}
+h2{font-size:24px}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--plate);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default;transform:none}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+canvas:focus-visible{outline-offset:-3px}
+.main{background:var(--or);border-color:var(--or);color:#1c0a00;font-weight:700;font-size:17px;min-height:52px;padding:0 24px;box-shadow:0 0 26px #ff7a1a59}
+.plain{background:none;border:0;color:var(--dim);font-weight:400;font-size:14px;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+.icon{width:46px;padding:0;display:grid;place-items:center;flex:none}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.star{fill:#2c2533;stroke:#5c5167;stroke-width:1.5}
+.star.on{fill:var(--or);stroke:#ffb27a}
+@media(hover:hover){button:not(:disabled):not(.main):hover{border-color:#6b5e79}.main:hover{background:#ff8d3a}.plain:hover{color:var(--ink)}}
+
+/* Levelübersicht */
+#map{position:relative;height:100%;overflow-y:auto;overflow-x:hidden}
+#mapin{position:relative;min-height:100%;display:flex;flex-direction:column;padding:clamp(18px,4vh,40px) max(16px,4vw) 14px;max-width:1120px;margin:auto}
+#mc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mapin>*:not(#mc){position:relative}
+#top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 24px}
+#top p{color:var(--dim);margin-top:8px}
+#start{display:flex;align-items:center;gap:16px}
+#sum{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:600;white-space:nowrap;margin:0!important}
+#nodes{flex:1;list-style:none;display:grid;margin:14px 0 4px;align-items:center}
+#nodes button{width:100%;min-height:104px;padding:0;background:none;border:0;border-radius:16px;display:grid;justify-items:center;align-content:center}
+#nodes i{height:58px;width:58px}
+#nodes b{font:400 20px/1 'Tilt Neon','Hanken Grotesk',sans-serif}
+#nodes span{display:flex;gap:2px;height:18px;margin-top:5px}
+#nodes button:disabled{opacity:1;color:#8b8093}
+#foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 16px;color:var(--dim);font-size:14px}
+
+/* Spiel */
+#game{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+#bar{display:flex;align-items:center;gap:12px;padding:12px 16px 4px}
+#bar div{flex:1}
+#bar p{color:var(--dim);font-size:14px}
+#stage{position:relative;overflow:hidden}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-3px}
+#panel{padding:4px 16px max(14px,env(safe-area-inset-bottom));display:grid;align-items:end}
+#panel>div{grid-area:1/1;width:100%;max-width:520px;margin:auto;display:grid;gap:12px}
+#msg{min-height:46px;display:grid;align-content:center;text-align:center;text-wrap:balance}
+#stat{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
+#stat div:nth-child(2){text-align:center}
+#stat strong{font:400 28px/1 'Tilt Neon','Hanken Grotesk',sans-serif;display:block}
+#stat small{font-size:13px;color:var(--dim)}
+#goal{display:flex;gap:8px}
+#goal span{display:grid;justify-items:center;gap:3px;font-size:13px;color:var(--dim);white-space:nowrap}
+#goal .off{opacity:.55}
+#gems{text-align:right}
+#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tools button{min-height:60px;padding:6px 4px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;line-height:1.2}
+#panel>#won{text-align:center;justify-items:center;gap:7px}
+#won[hidden]{display:none}
+#shine{display:flex;gap:10px;justify-content:center}
+#shine svg{width:36px;height:36px}
+#shine .star.on{filter:drop-shadow(0 0 8px #ff7a1a99)}
+#won h2{font-size:24px;color:#ffe9d8}
+#won p{color:var(--dim);text-wrap:balance;font-size:15px;line-height:1.35}
+#won div:last-child{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#won div:last-child button{min-height:48px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:620px) and (max-width:899px){#msg{min-height:0;font-size:14px}#panel>div{gap:8px}#tools button{min-height:52px;gap:1px}#shine svg{width:26px;height:26px}#won h2{display:none}#panel>#won{gap:6px}#won div:last-child button{min-height:44px}}
+@media(min-width:900px),(min-aspect-ratio:13/10) and (max-height:520px){
+#game{grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(280px,32vw,360px)}
+#bar{grid-column:1/3}
+#panel{align-items:center;padding:16px 28px 16px 4px}
+#panel>div{gap:20px}
+#msg{text-align:left;font-size:18px;min-height:78px}
+#play{padding-bottom:60px}}
+@media(max-width:899px) and (max-height:520px) and (min-aspect-ratio:13/10){#panel{padding:0 16px 10px 0}#msg{font-size:16px}#play{padding:0}#tools{gap:6px}#tools button{font-size:13px;padding:4px 2px}#stat{gap:6px}#goal{gap:5px}}
+@media(min-width:900px){#panel>#won{gap:16px}#shine svg{width:60px;height:60px}#won h2{font-size:28px}}
+@media(prefers-reduced-motion:no-preference){#shine .on{animation:pop .42s cubic-bezier(.2,1.7,.4,1) backwards}#shine .on:nth-child(2){animation-delay:.16s}#shine .on:nth-child(3){animation-delay:.32s}}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+</style>
+</head>
+<body>
+<div id="map">
+  <div id="mapin">
+    <canvas id="mc" aria-hidden="true"></canvas>
+    <header id="top">
+      <div><h1>Spiegelstrahl</h1><p>Ein Laser-Rätsel von Fast-Shift_J Studios</p></div>
+      <div id="start"><button id="go" class="main">Level 1 spielen</button><p id="sum"></p></div>
+    </header>
+    <ol id="nodes" aria-label="Level"></ol>
+    <footer id="foot"><span>Der Spielstand liegt nur in diesem Browser.</span><button id="wipe" class="plain">Fortschritt löschen</button></footer>
+  </div>
+</div>
+
+<div id="game" hidden>
+  <header id="bar">
+    <button id="home" class="icon" aria-label="Zur Levelübersicht"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><h2 id="name"></h2><p id="num"></p></div>
+    <button id="snd" class="icon" aria-label="Ton"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="wave" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path id="mute" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+  </header>
+  <main id="stage"><canvas id="board" tabindex="0" role="application" aria-label="Spielfeld. Pfeiltasten wählen ein Feld, Leertaste dreht einen Spiegel, M nimmt einen losen Spiegel auf und legt ihn ab."></canvas></main>
+  <section id="panel">
+    <div id="play">
+      <p id="msg"></p>
+      <div id="stat">
+        <div id="goal"></div>
+        <div><strong id="moves">0</strong><small id="movesl">Züge</small></div>
+        <div id="gems"><strong id="gemn"></strong><small>Kristalle</small></div>
+      </div>
+      <div id="tools">
+        <button id="undo"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 010 11H9"/></svg>Rückgängig</button>
+        <button id="again"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M19.5 13a7.5 7.5 0 11-2.2-6.3L20 9"/><path d="M20 4v5h-5"/></svg>Neustart</button>
+        <button id="hint"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.5 14.5a6 6 0 117 0c-.6.5-1 1-1 1.700H9.500c0-.7-.4-1.200-1-1.700z"/></svg>Tipp (+1&nbsp;Zug)</button>
+      </div>
+    </div>
+    <div id="won" hidden>
+      <div id="shine"></div>
+      <h2 id="wonh">Alle Kristalle leuchten</h2>
+      <p id="wonp"></p>
+      <div><button id="redo">Nochmal</button><button id="next" class="main">Nächstes Level</button></div>
+    </div>
+  </section>
+  <p id="say" class="sr" aria-live="polite"></p>
+</div>
+<script id="engine">
+// ---------- Spiel-Engine: reine Logik, ohne Browser ----------
+// Karte: . frei  # Wand  * Kristall  > v < ^ Quelle
+//        a fester Spiegel "/"   b fester Spiegel "\"
+//        A loser Spiegel "/"    B loser Spiegel "\"
+// Richtungen: 0 rechts, 1 runter, 2 links, 3 hoch. Lage o: 0 = "/", 1 = "\".
+const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+const turn = (d, o) => o ? d ^ 1 : 3 - d;
+
+function parse(map) {
+  const h = map.length, w = map[0].length, G = { w, h, wall: [], gem: [], gems: 0, src: 0, dir: 0, items: [] };
+  map.join('').split('').forEach((ch, c) => {
+    G.wall[c] = ch === '#'; G.gem[c] = -1;
+    if (ch === '*') G.gem[c] = G.gems++;
+    const d = '>v<^'.indexOf(ch), m = 'abAB'.indexOf(ch);
+    if (d >= 0) { G.src = c; G.dir = d; }
+    if (m >= 0) G.items.push({ c, o: m & 1, loose: m > 1 });
+  });
+  return G;
+}
+
+// Nächstes Feld in Richtung d, -1 außerhalb des Rasters
+function step(G, c, d) {
+  const x = c % G.w + DX[d], y = (c / G.w | 0) + DY[d];
+  return x < 0 || y < 0 || x >= G.w || y >= G.h ? -1 : y * G.w + x;
+}
+
+// Strahl verfolgen: besuchte Felder der Reihe nach, getroffene Kristalle, Ende
+function trace(G, items) {
+  const at = new Map(items.map(m => [m.c, m]));
+  const cells = [G.src], hits = new Set();
+  let c = G.src, d = G.dir;
+  for (let guard = 0; guard < 999; guard++) {
+    const n = step(G, c, d);
+    if (n < 0) return { cells, hits, dir: d, end: 'rand' };
+    if (G.wall[n]) return { cells, hits, dir: d, end: 'wand' };
+    if (n === G.src) return { cells, hits, dir: d, end: 'quelle' };
+    c = n; cells.push(c);
+    if (G.gem[c] >= 0) hits.add(G.gem[c]);
+    const m = at.get(c);
+    if (m) d = turn(d, m.o);
+  }
+}
+const solved = (G, items) => trace(G, items).hits.size === G.gems;
+
+// Darf ein loser Spiegel auf Feld c liegen?
+const free = (G, items, c) => c >= 0 && !G.wall[c] && G.gem[c] < 0 && c !== G.src && !items.some(m => m.c === c);
+
+// Löser: folgt dem Strahl und entscheidet erst dort, wo er ankommt, wie ein
+// Spiegel steht oder ob ein loser dort liegt. Liefert die kürzeste Zugfolge
+// ab dem aktuellen Stand. opt.slack > 0 sammelt zusätzlich fast optimale Lösungen.
+function solve(G, items, opt = {}) {
+  const N = G.w * G.h, slack = opt.slack || 0;
+  const fix = new Array(N).fill(null), was = new Array(N).fill(-1), loose = [];
+  items.forEach((m, i) => { if (m.loose) { was[m.c] = loose.length; loose.push({ i, c: m.c, o: m.o }); } else fix[m.c] = { i, o: m.o }; });
+  const set = new Int8Array(N).fill(-1);   // -1 offen, 0/1 Spiegellage, 2 bleibt leer
+  const hit = new Int16Array(G.gems), put = [], order = [];
+  let best = opt.limit ?? 14, sols = [], left = G.gems;
+
+  // Billigste Zuordnung: welcher lose Spiegel auf welches Zielfeld?
+  function assign() {
+    const used = new Array(loose.length).fill(false), pick = [];
+    let bc = 99, bm = 99, bp = null;
+    (function rec(k, cost, moved) {
+      if (cost > bc) return;
+      if (k === put.length) {
+        loose.forEach((l, j) => { if (!used[j] && set[l.c] === 2) { cost++; moved++; } });
+        if (cost < bc || cost === bc && moved < bm) { bc = cost; bm = moved; bp = pick.slice(); }
+        return;
+      }
+      loose.forEach((l, j) => {
+        if (used[j]) return;
+        used[j] = true; pick[k] = j;
+        const mv = l.c !== put[k] ? 1 : 0;
+        rec(k + 1, cost + mv + (l.o !== set[put[k]] ? 1 : 0), moved + mv);
+        used[j] = false;
+      });
+    })(0, 0, 0);
+    return { cost: bc, pick: bp };
+  }
+
+  function record(flips) {
+    const a = assign(), cost = flips + a.cost;
+    if (!a.pick || cost > best) return;
+    if (cost + slack < best) { best = cost + slack; sols = sols.filter(s => s.cost <= best); }
+    sols.push({ cost, order: order.map(c => [c, set[c]]), put: put.map((c, k) => [c, set[c], a.pick[k]]), empty: loose.filter(l => set[l.c] === 2).map(l => l.c), path: order.join() + '|' + order.map(c => set[c]).join('') });
+  }
+
+  // flips: gedrehte feste Spiegel, low: untere Schranke für lose Spiegel
+  function go(c, d, flips, low) {
+    const trail = [];
+    for (;;) {
+      if (flips + low > best) break;
+      const n = step(G, c, d);
+      if (n < 0 || G.wall[n] || n === G.src) break;
+      c = n;
+      if (G.gem[c] >= 0) { if (!hit[G.gem[c]]++) left--; trail.push(~c); if (!left) { record(flips); break; } continue; }
+      if (set[c] >= 0) { if (set[c] < 2) d = turn(d, set[c]); continue; }
+      const f = fix[c];
+      if (f) {
+        order.push(c);
+        for (const o of [f.o, 1 - f.o]) { set[c] = o; go(c, turn(d, o), flips + (o !== f.o ? 1 : 0), low); }
+        set[c] = -1; order.pop(); break;
+      }
+      if (put.length < loose.length) {
+        const j = was[c]; put.push(c); order.push(c);
+        for (let o = 0; o < 2; o++) { set[c] = o; go(c, turn(d, o), flips, low + (j < 0 || loose[j].o !== o ? 1 : 0)); }
+        put.pop(); order.pop();
+      }
+      set[c] = 2; trail.push(c);
+    }
+    for (const t of trail) if (t < 0) { if (!--hit[G.gem[~t]]) left++; } else set[t] = -1;
+  }
+  go(G.src, G.dir, 0, 0);
+  if (!sols.length) return null;
+  sols.sort((a, b) => a.cost - b.cost);
+  return { cost: sols[0].cost, moves: plan(G, items, loose, sols[0]), sols };
+}
+
+// Aus einer Lösung ausführbare Züge machen, vorne am Strahl beginnend
+function plan(G, items, loose, sol) {
+  const cur = items.map(m => ({ ...m })), moves = [], target = new Map(), at = new Map(cur.map((m, i) => [m.c, i]));
+  for (const [c, o] of sol.order) { const p = sol.put.find(q => q[0] === c); target.set(p ? loose[p[2]].i : at.get(c), { c, o }); }
+  const keep = new Set(sol.put.map(p => p[0]));
+  loose.forEach(l => {
+    if (target.has(l.i) || !(sol.empty.includes(l.c) || keep.has(l.c))) return;
+    target.set(l.i, { park: true, o: l.o });
+  });
+  const doPark = i => {   // abseits des Strahls ablegen
+    const goal = cur.map((m, k) => { const t = target.get(k); return t && !t.park ? { ...m, c: t.c, o: t.o } : k === i ? { ...m, c: -9 } : m; });
+    const beam = new Set(trace(G, goal).cells), x = cur[i].c % G.w, y = cur[i].c / G.w | 0;
+    let to = -1, bd = 99;
+    for (let c = 0; c < G.w * G.h; c++) {
+      const dist = Math.abs(c % G.w - x) + Math.abs((c / G.w | 0) - y);
+      if (dist < bd && !beam.has(c) && free(G, cur, c) && free(G, goal, c)) { bd = dist; to = c; }
+    }
+    return to;
+  };
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const [i, t] of target) {
+      const m = cur[i], to = t.park ? (t.done ? m.c : doPark(i)) : t.c;
+      if (m.c !== to && free(G, cur, to)) { moves.push({ i, to }); m.c = to; t.done = changed = true; }
+      if (m.c === to && m.o !== t.o) { moves.push({ i, turn: true }); m.o = t.o; changed = true; }
+    }
+  }
+  return moves;
+}
+
+// Einen Zug anwenden, liefert neue Spiegelliste
+const apply = (items, mv) => items.map((m, i) => i !== mv.i ? m : mv.turn ? { ...m, o: 1 - m.o } : { ...m, c: mv.to });
+
+// ---------- Level: par = bewiesene Mindestzahl an Zügen (siehe pruefen.mjs) ----------
+const LEVELS = [
+  { name: 'Erster Funke', par: 1, tip: 'Tippe den Spiegel an, um ihn zu drehen. Der Strahl muss den Kristall treffen.',
+    map: ['.....', '...*.', '.....', '>..b.', '.....'] },
+  { name: 'Um zwei Ecken', par: 2, tip: 'Der Strahl läuft durch Kristalle hindurch. Triff sie alle.',
+    map: ['.*..a', '.....', '....*', '.....', '>...b'] },
+  { name: 'Gegen die Wand', par: 2, tip: 'Wände schlucken den Strahl. Leite ihn daran vorbei.',
+    map: ['...v#', 'a...a', '.....', '.#..*', '.....', 'b.*b#'] },
+  { name: 'Lose Schraube', par: 2, tip: 'Der violette Spiegel ist lose. Zieh ihn auf ein freies Feld.',
+    map: ['..A.a', '.#...', '.....', '*.#..', '.....', '....^'] },
+  { name: 'Kehrtwende', par: 3, tip: 'Auch lose Spiegel drehst du durch Antippen.',
+    map: ['.....a', '....#.', '.....*', '#..A..', '#*....', '>....b'] },
+  { name: 'Querschuss', par: 4, tip: 'Der Strahl darf sich selbst kreuzen.',
+    map: ['#..bv#', 'bB...a', '......', '..#..*', '......', '...*b.'] },
+  { name: 'Zwei Unbekannte', par: 4, tip: 'Jetzt sind es zwei lose Spiegel. Beide werden gebraucht.',
+    map: ['..*...', 'b....<', '......', 'B..A..', '..#...', '*#...#', '....a.'] },
+  { name: 'Doppelseitig', par: 4, tip: 'Spiegel haben zwei Seiten, und beide reflektieren.',
+    map: ['#a.B.a', '#..#.*', '......', '...A..', '#.....', '>b.*..', 'b....*'] },
+  { name: 'Kreuzfeuer', par: 5, tip: 'Rückgängig gibt dir den Zug zurück. Probieren kostet nichts.',
+    map: ['*..#v.', '.a.#..', '..A*.a', '......', 'B.#...', 'a....a', '#.*.b.'] },
+  { name: 'Falsche Fährte', par: 6, tip: 'Nicht jeder Spiegel wird gebraucht.',
+    map: ['.....*', 'b*.a.#', 'b.....', '....A.', '.A#...', '....#*', '#b...b', '...^.a'] },
+  { name: 'Dreierspiel', par: 6, tip: 'Drei lose Spiegel. Überlege, von wo der Strahl beim Kristall ankommen kann.',
+    map: ['A#b..a.', '......#', 'A.....<', '...B#..', '...#...', 'a......', '..**..#', '..a...*'] },
+  { name: 'Langer Weg', par: 7, tip: 'Verfolge den Weg rückwärts, vom letzten Kristall zur Quelle.',
+    map: ['.#b...a', 'b*..a#*', '.....A.', '*......', 'A.#....', '.#...B.', 'b......', '.*..^.#'] },
+  { name: 'Lichtknoten', par: 7, tip: 'Der Strahl kreuzt sich hier mehrmals.',
+    map: ['#......', '....#..', '...*.b.', '*.....*', 'b.....b', '>..A.b#', '.b.B##.', '..a.B*.'] },
+  { name: 'Spiegelsaal', par: 8, tip: 'Ein Spiegel wird hier von beiden Seiten getroffen.',
+    map: ['.#.#...', '..*Aa.B', '.*b..*.', '>.....a', '..b.B*a', '..*a..#', '.#b....', '.....#.'] },
+  { name: 'Meisterstrahl', par: 9, tip: 'Das letzte Rätsel. Neun Züge reichen.',
+    map: ['*..vb.a', 'b...Ba*', '##.*..a', 'A......', '..*...#', '....*..', '..#...#', '...ab.B'] },
+];
+// Sterne: 3 bei der Mindestzahl, 2 mit etwas Luft, 1 fürs Lösen
+const two = par => par + Math.max(2, Math.ceil(par / 2));
+const starsFor = (par, n) => n <= par ? 3 : n <= two(par) ? 2 : 1;
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), TAU = Math.PI * 2;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const OR = '#ff7a1a', GEM = '#5af0de', VIO = '#b79cff';
+const starSvg = (on, px) => `<svg class="star${on ? ' on' : ''}" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.600l2.900 5.900 6.500.9-4.700 4.600 1.100 6.500L12 17.400l-5.800 3.100 1.100-6.500L2.600 9.400l6.500-.9z"/></svg>`;
+const zug = n => n === 1 ? '1 Zug' : n + ' Züge';
+
+// ---------- Spielstand ----------
+// done: {Level: {s: Sterne, m: beste Zugzahl}}, play: angefangenes Level
+const KEY = 'spiegelstrahl.v1';
+let S = { done: {}, snd: true, play: null };
+function clean(o) {
+  const r = { done: {}, snd: o?.snd !== false, play: null };
+  LEVELS.forEach((L, i) => { const d = o?.done?.[i]; if (d && d.m >= L.par) r.done[i] = { s: starsFor(L.par, d.m), m: d.m }; });
+  const p = o?.play, L = p && LEVELS[p.lv];
+  if (L) {
+    const G = parse(L.map), ok = Array.isArray(p.items) && p.items.length === G.items.length && Array.isArray(p.hist) &&
+      p.items.every((m, i) => (m.o === 0 || m.o === 1) && (G.items[i].loose ? free(G, p.items.filter((_, j) => j !== i), m.c) : m.c === G.items[i].c));
+    if (ok && !solved(G, p.items)) r.play = { lv: p.lv, items: p.items.map((m, i) => ({ c: m.c, o: m.o, loose: G.items[i].loose })), hist: p.hist, tips: p.tips | 0, hint: p.hint || null };
+  }
+  return r;
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const open = i => i === 0 || !!S.done[i - 1] || !!S.done[i];
+
+// ---------- Ton ----------
+let ac = null;
+function tone(f, len = .12, type = 'sine', vol = .12, wait = 0, to = f) {
+  if (!S.snd) return;
+  try {
+    ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + wait, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .02);
+  } catch {}
+}
+const NOTE = [523, 659, 784, 988, 1175];
+const sfx = {
+  turn: () => tone(340, .07, 'triangle', .13, 0, 520), lift: () => tone(240, .06, 'triangle', .09, 0, 330),
+  drop: () => tone(210, .1, 'triangle', .18, 0, 110), no: () => tone(150, .13, 'square', .04, 0, 110),
+  gem: n => { tone(NOTE[n % 5], .5, 'sine', .11); tone(NOTE[n % 5] * 2, .3, 'sine', .04, .02); },
+  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .6, 'sine', .09, .09 * i)),
+};
+
+// ---------- Zeichnen: gemeinsame Bausteine ----------
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function sprite(rgb) {                       // weicher Lichtfleck, einmal vorgerendert
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), f = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (let i = 0; i <= 10; i++) f.addColorStop(i / 10, `rgba(${rgb},${((1 - i / 10) ** 2.4).toFixed(3)})`);
+  g.fillStyle = f; g.fillRect(0, 0, 128, 128); return c;
+}
+const glowO = sprite('255,122,26'), glowG = sprite('90,240,222'), glowW = sprite('255,232,208');
+const blob = (g, spr, x, y, r, a) => { if (a <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(spr, x - r, y - r, 2 * r, 2 * r); g.globalAlpha = 1; };
+
+function strokePath(g, pts) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
+function beamGlow(g, pts, s, k = 1) {        // Lichtschein auf dem Tisch
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = OR;
+  for (let i = 0; i < 16; i++) { g.lineWidth = (1.25 - i * .069) * s; g.globalAlpha = (.0065 + i * .0014) * k; strokePath(g, pts); }
+  g.restore();
+}
+function beamCore(g, pts, s, t, k = 1) {
+  g.save(); g.lineCap = g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter';
+  g.strokeStyle = OR; g.lineWidth = .19 * s; g.globalAlpha = .3 * k; strokePath(g, pts);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.lineWidth = .105 * s; strokePath(g, pts);
+  g.strokeStyle = '#ffd9b8'; g.lineWidth = .045 * s; strokePath(g, pts);
+  if (!calm.matches) {                       // laufende Lichtpulse
+    g.strokeStyle = '#fff'; g.lineWidth = .065 * s; g.setLineDash([.16 * s, 1.34 * s]); g.lineDashOffset = -t * 3.4 * s; strokePath(g, pts);
+  }
+  g.restore();
+}
+
+// Kristall mit Facetten, lit 0..1
+const GO = [[0, -.37], [.23, -.17], [.23, .15], [0, .37], [-.23, .15], [-.23, -.17]], GI = [[0, -.17], [.1, -.08], [.1, .07], [0, .17], [-.1, .07], [-.1, -.08]];
+const SHADE = [.62, .38, .2, .3, .55, .85];
+function drawGem(g, x, y, s, lit, t = 0) {
+  const p = lit * (calm.matches ? 1 : .92 + .08 * Math.sin(t * 3 + x));
+  g.save(); g.globalCompositeOperation = 'lighter'; blob(g, glowG, x, y, s * 1.05, .75 * p); blob(g, glowG, x, y, s * .5, .5 * p); g.restore();
+  g.save(); g.translate(x, y);
+  g.fillStyle = '#0007'; g.beginPath(); g.ellipse(0, .37 * s, .2 * s, .05 * s, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6, a = SHADE[i];
+    g.beginPath(); g.moveTo(GO[i][0] * s, GO[i][1] * s); g.lineTo(GO[j][0] * s, GO[j][1] * s); g.lineTo(GI[j][0] * s, GI[j][1] * s); g.lineTo(GI[i][0] * s, GI[i][1] * s); g.closePath();
+    g.fillStyle = `hsl(${178 - 6 * lit} ${38 + 52 * lit}% ${10 + 24 * a + lit * (26 + 26 * a)}%)`; g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = .6; g.stroke();
+  }
+  g.beginPath(); GI.forEach((q, i) => i ? g.lineTo(q[0] * s, q[1] * s) : g.moveTo(q[0] * s, q[1] * s)); g.closePath();
+  g.fillStyle = `hsl(172 ${40 + 60 * lit}% ${30 + 62 * lit}%)`; g.fill();
+  g.beginPath(); GO.forEach((q, i) => i ? g.lineTo(q[0] * s, q[1] * s) : g.moveTo(q[0] * s, q[1] * s)); g.closePath();
+  g.strokeStyle = lit > .5 ? '#d9fffa' : '#5fb9b2'; g.lineWidth = Math.max(1, .022 * s); g.stroke();
+  g.restore();
+}
+
+function drawBase(g, x, y, s, loose) {
+  g.save(); g.translate(x, y);
+  if (loose) {
+    g.fillStyle = '#0008'; rr(g, -.39 * s, -.33 * s, .78 * s, .78 * s, .16 * s); g.fill();
+    const f = g.createLinearGradient(0, -.4 * s, 0, .4 * s); f.addColorStop(0, '#4a3a78'); f.addColorStop(1, '#2b2147');
+    g.fillStyle = f; rr(g, -.39 * s, -.39 * s, .78 * s, .78 * s, .16 * s); g.fill();
+    g.strokeStyle = VIO; g.lineWidth = Math.max(1.5, .035 * s); g.stroke();
+    g.fillStyle = VIO; for (const a of [-1, 1]) for (const b of [-1, 1]) { g.beginPath(); g.arc(a * .27 * s, b * .27 * s, .035 * s, 0, TAU); g.fill(); }
+  } else {
+    g.fillStyle = '#0008'; g.beginPath(); g.arc(0, .05 * s, .4 * s, 0, TAU); g.fill();
+    const f = g.createLinearGradient(-.3 * s, -.4 * s, .3 * s, .4 * s); f.addColorStop(0, '#5b5166'); f.addColorStop(1, '#29232f');
+    g.fillStyle = f; g.beginPath(); g.arc(0, 0, .4 * s, 0, TAU); g.fill();
+    g.fillStyle = '#1b1720'; g.beginPath(); g.arc(0, 0, .25 * s, 0, TAU); g.fill();
+    for (let i = 0; i < 4; i++) { const a = i * TAU / 4, u = Math.cos(a) * .325 * s, v = Math.sin(a) * .325 * s; g.fillStyle = '#16121a'; g.beginPath(); g.arc(u, v, .046 * s, 0, TAU); g.fill(); g.fillStyle = '#9a8fa6'; g.beginPath(); g.arc(u, v, .026 * s, 0, TAU); g.fill(); }
+  }
+  g.restore();
+}
+function drawBlade(g, x, y, s, ang, hot) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  g.fillStyle = '#0009'; rr(g, -.37 * s, -.03 * s, .74 * s, .13 * s, .04 * s); g.fill();
+  const f = g.createLinearGradient(0, -.065 * s, 0, .065 * s); f.addColorStop(0, '#fff'); f.addColorStop(.45, '#cfc7dc'); f.addColorStop(.5, '#77708a'); f.addColorStop(.55, '#d9d2e6'); f.addColorStop(1, '#f7f3ff');
+  g.fillStyle = f; rr(g, -.36 * s, -.062 * s, .72 * s, .124 * s, .03 * s); g.fill();
+  g.fillStyle = '#231d2a'; for (const a of [-1, 1]) { rr(g, a * .355 * s - .035 * s, -.085 * s, .07 * s, .17 * s, .025 * s); g.fill(); }
+  g.restore();
+  if (hot) { g.save(); g.globalCompositeOperation = 'lighter'; blob(g, glowO, x, y, .42 * s, .8); blob(g, glowW, x, y, .17 * s, .95); g.restore(); }
+}
+function drawSource(g, x, y, s, d) {
+  g.save(); g.translate(x, y); g.fillStyle = '#0008'; rr(g, -.4 * s, -.3 * s, .8 * s, .7 * s, .1 * s); g.fill();
+  g.rotate(d * TAU / 4);
+  const f = g.createLinearGradient(0, -.3 * s, 0, .3 * s); f.addColorStop(0, '#6a5f76'); f.addColorStop(1, '#2d2634');
+  g.fillStyle = '#4b4256'; rr(g, .2 * s, -.17 * s, .24 * s, .34 * s, .05 * s); g.fill();
+  g.fillStyle = f; rr(g, -.42 * s, -.3 * s, .68 * s, .6 * s, .09 * s); g.fill();
+  g.fillStyle = '#1b1720'; for (let i = 0; i < 3; i++) { rr(g, (-.35 + i * .09) * s, -.21 * s, .04 * s, .42 * s, .02 * s); g.fill(); }
+  g.fillStyle = '#3a1500'; g.beginPath(); g.arc(.08 * s, 0, .155 * s, 0, TAU); g.fill();
+  g.fillStyle = OR; g.beginPath(); g.arc(.08 * s, 0, .115 * s, 0, TAU); g.fill();
+  g.fillStyle = '#ffe3cb'; g.beginPath(); g.arc(.08 * s, 0, .055 * s, 0, TAU); g.fill();
+  g.fillStyle = OR; rr(g, .4 * s, -.08 * s, .05 * s, .16 * s, .02 * s); g.fill();
+  g.restore(); g.save(); g.globalCompositeOperation = 'lighter'; blob(g, glowO, x, y, .6 * s, .55); g.restore();
+}
+function drawWall(g, x, y, s) {              // x,y = linke obere Ecke
+  const m = .05 * s, w = s - 2 * m, h = w * .9;
+  g.fillStyle = '#0009'; rr(g, x + m, y + m + .08 * s, w, w, .08 * s); g.fill();
+  g.fillStyle = '#2a2331'; rr(g, x + m, y + m, w, w, .08 * s); g.fill();
+  g.save(); rr(g, x + m, y + m, w, h, .08 * s); g.clip(); g.fillStyle = '#3b3245'; g.fillRect(x, y, s, s);
+  const rh = h / 3, gap = Math.max(1, .035 * s);
+  for (let r = 0; r < 3; r++) for (let c = -1; c < 3; c++) {
+    const bw = w / 2, bx = x + m + c * bw + (r % 2 ? bw / 2 : 0), by = y + m + r * rh;
+    g.fillStyle = ['#6b5f78', '#625670', '#74687f'][(r * 2 + c + 3) % 3]; g.fillRect(bx + gap / 2, by + gap / 2, bw - gap, rh - gap);
+    g.fillStyle = '#8f839c'; g.fillRect(bx + gap / 2, by + gap / 2, bw - gap, Math.max(1, .02 * s));
+  }
+  g.restore();
+}
+function hole(g, x, y, r) { g.fillStyle = '#050406'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#4a4055'; g.lineWidth = Math.max(.7, r * .3); g.beginPath(); g.arc(x, y, r, .25, Math.PI - .25); g.stroke(); }
+
+// ---------- Spielzustand ----------
+let view = 'map', G = null, P = null, lock = false;
+let look = [];                               // angezeigte Lage je Spiegel {x, y, a, ta}
+let beam = null, shown = 0, lit = [], hitAt = [], drag = null, cur = -1, keys = false;
+let parts = [], boost = 0, shake = null, wonAt = 0;
+const count = () => P.hist.length + P.tips;
+const say = t => { $('say').textContent = t; };
+
+// Spiegel so, wie sie gerade wirken: ein gezogener Spiegel liegt schon probeweise im Feld
+const live = () => !drag ? P.items : P.items.map((m, i) => i === drag.i ? { ...m, c: drag.cell } : m);
+
+function retrace() {
+  const t = trace(G, live()), old = beam;
+  let k = 0;
+  if (old) while (k < old.cells.length && old.cells[k] === t.cells[k]) k++;
+  const same = old && k === old.cells.length && k === t.cells.length && old.dir === t.dir;
+  beam = t; hitAt = new Array(G.gems).fill(1e9);
+  t.cells.forEach((c, i) => { const q = G.gem[c]; if (q >= 0 && hitAt[q] > 1e8) hitAt[q] = i; });
+  t.len = t.cells.length - 1 + (t.end === 'wand' ? .47 : t.end === 'quelle' ? .55 : .5 + rim / cell);
+  if (!same) shown = calm.matches ? t.len : Math.min(shown, Math.max(.44, k - 1));
+  $('gemn').textContent = `${t.hits.size}/${G.gems}`;
+}
+// Strahl als Punktliste bis zur Länge n (in Feldern)
+function beamPts(n) {
+  const mid = c => [ox + (c % G.w + .5) * cell, oy + ((c / G.w | 0) + .5) * cell];
+  const c = beam.cells, a = mid(c[0]), pts = [[a[0] + DX[G.dir] * .44 * cell, a[1] + DY[G.dir] * .44 * cell]];
+  let i = 1; for (; i < c.length && i <= n; i++) pts.push(mid(c[i]));
+  const from = mid(c[i - 1]), f = n - (i - 1);
+  if (f > 0) {
+    let dx = DX[beam.dir], dy = DY[beam.dir];
+    if (i < c.length) { const b = mid(c[i]); dx = Math.sign(b[0] - from[0]); dy = Math.sign(b[1] - from[1]); } else if (c.length === 1) { dx = DX[G.dir]; dy = DY[G.dir]; }
+    pts.push([from[0] + dx * f * cell, from[1] + dy * f * cell]);
+  }
+  return pts;
+}
+
+function startLevel(i, fresh) {
+  const L = LEVELS[i]; G = parse(L.map);
+  if (fresh || S.play?.lv !== i) S.play = { lv: i, items: G.items, hist: [], tips: 0, hint: null };
+  P = S.play; lock = false; drag = null; cur = -1; parts = []; boost = 0; wonAt = 0; beam = null; shown = .44; lit = new Array(G.gems).fill(0);
+  look = P.items.map(m => { const a = m.o ? TAU / 8 : -TAU / 8; return { x: m.c % G.w, y: m.c / G.w | 0, a, ta: a }; });
+  $('name').textContent = L.name; $('num').textContent = `Level ${i + 1} von ${LEVELS.length}`;
+  $('play').hidden = false; $('won').hidden = true; $('panel').style.minHeight = '';
+  show('game'); layout(); retrace(); panel(); save();
+}
+function panel() {
+  const L = LEVELS[P.lv], n = count(), st = starsFor(L.par, n);
+  $('goal').innerHTML = [[1, 'gelöst'], [2, `bis ${two(L.par)}`], [3, `bis ${L.par}`]].map(([k, t]) => `<span class="${st >= k ? '' : 'off'}">${starSvg(st >= k, 26)}${t}</span>`).join('');
+  $('goal').setAttribute('aria-label', `Noch ${st} von 3 Sternen möglich`); $('goal').setAttribute('role', 'img');
+  $('moves').textContent = n; $('movesl').textContent = n === 1 ? 'Zug' : 'Züge';
+  $('undo').disabled = !P.hist.length; $('again').disabled = !P.hist.length && !P.tips;
+  $('msg').textContent = !P.hint ? L.tip : P.hint.turn ? 'Tipp: Drehe den markierten Spiegel.' : 'Tipp: Zieh den markierten Spiegel auf das leuchtende Feld.';
+}
+function commit(mv) {
+  if (lock) return;
+  const m = P.items[mv.i];
+  P.hist.push({ i: mv.i, c: m.c, o: m.o }); P.items = apply(P.items, mv); P.hint = null;
+  if (mv.turn) { look[mv.i].ta += TAU / 4; sfx.turn(); } else sfx.drop();
+  retrace(); panel();
+  say(`${mv.turn ? 'Spiegel gedreht' : 'Spiegel verschoben'}. ${beam.hits.size} von ${G.gems} Kristallen leuchten.`);
+  if (beam.hits.size === G.gems) win(); else save();
+}
+function win() {
+  const L = LEVELS[P.lv], n = count(), s = starsFor(L.par, n), d = S.done[P.lv];
+  lock = true; P.won = { n, s, tips: P.tips };
+  if (!d || n < d.m) S.done[P.lv] = { s, m: n };
+  S.play = null; save();
+}
+function celebrate() {                       // sobald der Strahl am Ende angekommen ist
+  const L = LEVELS[P.lv], { n, s, tips } = P.won, last = P.lv === LEVELS.length - 1;
+  wonAt = 1; boost = 1; sfx.win();
+  G.gem.forEach((q, c) => { if (q >= 0) burst(c % G.w + .5, (c / G.w | 0) + .5, 12, GEM, 2.6); });
+  $('shine').innerHTML = [1, 2, 3].map(k => starSvg(s >= k, 46)).join('');
+  $('wonp').textContent = (s === 3 ? `Perfekt: ${zug(n)}, weniger geht nicht.` : `Gelöst mit ${n === 1 ? '1 Zug' : n + ' Zügen'}. Für drei Sterne ${L.par === 1 ? 'darf es nur 1 Zug' : `dürfen es höchstens ${L.par}`} sein.`) + (tips ? ` Darin ${tips === 1 ? 'steckt 1 Tipp' : `stecken ${tips} Tipps`}.` : '');
+  $('wonh').textContent = last ? 'Alle 15 Level gelöst' : 'Alle Kristalle leuchten';
+  $('next').textContent = last ? 'Zur Übersicht' : 'Nächstes Level';
+  const f = document.activeElement; $('panel').style.minHeight = $('panel').offsetHeight + 'px';   // Brett soll nicht springen
+  $('play').hidden = true; $('won').hidden = false;
+  if (keys || f && $('play').contains(f)) $('next').focus();
+  say(`Level gelöst, ${s} von 3 Sternen.`);
+}
+function undo() {
+  if (lock || drag || !P.hist.length) return;
+  const h = P.hist.pop(), m = P.items[h.i];
+  if (m.o !== h.o) look[h.i].ta -= TAU / 4;
+  P.items = P.items.map((q, i) => i === h.i ? { ...q, c: h.c, o: h.o } : q); P.hint = null;
+  sfx.lift(); retrace(); panel(); save(); say('Zug zurückgenommen.');
+}
+function restart() {
+  if (drag) return;
+  const lv = P.lv; sfx.lift(); startLevel(lv, true); say('Level neu gestartet.');
+}
+function hint() {
+  if (lock || drag || P.hint) return;
+  const r = solve(G, P.items); if (!r) return;
+  P.hint = r.moves[0]; P.tips++; tone(880, .25, 'sine', .08); panel(); save(); say($('msg').textContent);
+}
+
+// ---------- Brett: Maße und Darstellung ----------
+const cv = $('board'), cx = cv.getContext('2d');
+let cell = 60, ox = 0, oy = 0, rim = 12, W = 0, H = 0, dpr = 1, plate = null;
+function layout() {
+  if (view !== 'game' || !G) return;
+  const b = $('stage').getBoundingClientRect(); W = b.width; H = b.height; if (W < 20 || H < 20) return;
+  dpr = Math.min(3, devicePixelRatio || 1); cv.width = W * dpr | 0; cv.height = H * dpr | 0;
+  rim = W < 500 ? 9 : 15;
+  cell = Math.max(24, Math.min((W - 2 * rim - 14) / G.w, (H - 2 * rim - 14) / G.h, 104)); ox = (W - cell * G.w) / 2; oy = (H - cell * G.h) / 2;
+  plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height;
+  const g = plate.getContext('2d'); g.scale(dpr, dpr);
+  const bw = cell * G.w, bh = cell * G.h, r = rim + cell * .1;
+  g.fillStyle = '#000'; g.globalAlpha = .55; rr(g, ox - rim, oy - rim + 7, bw + 2 * rim, bh + 2 * rim, r); g.fill(); g.globalAlpha = 1;
+  let f = g.createLinearGradient(0, oy - rim, 0, oy + bh + rim); f.addColorStop(0, '#3d3547'); f.addColorStop(1, '#221d28');
+  g.fillStyle = f; rr(g, ox - rim, oy - rim, bw + 2 * rim, bh + 2 * rim, r); g.fill();
+  g.strokeStyle = '#6a5e77'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#0f0c12'; rr(g, ox - 3, oy - 3, bw + 6, bh + 6, cell * .12); g.fill();
+  for (let c = 0; c < G.w * G.h; c++) {
+    const x = ox + c % G.w * cell, y = oy + (c / G.w | 0) * cell;
+    g.fillStyle = (c % G.w + (c / G.w | 0)) % 2 ? '#1c1822' : '#201b27'; rr(g, x + 1, y + 1, cell - 2, cell - 2, cell * .1); g.fill();
+  }
+  for (let y = 1; y < G.h; y++) for (let x = 1; x < G.w; x++) hole(g, ox + x * cell, oy + y * cell, Math.max(1.6, cell * .036));
+  G.wall.forEach((w, c) => w && drawWall(g, ox + c % G.w * cell, oy + (c / G.w | 0) * cell, cell));
+}
+function burst(x, y, n, col, v) {
+  if (calm.matches) return;
+  for (let i = 0; i < n && parts.length < 150; i++) { const a = Math.random() * TAU, q = v * (.35 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, l: 1, d: 1.3 + Math.random() * 1.6, col }); }
+}
+const ringAt = (g, x, y, r, col, w, dash) => { g.save(); g.strokeStyle = col; g.lineWidth = w; if (dash) g.setLineDash(dash); rr(g, x - r, y - r, 2 * r, 2 * r, r * .4); g.stroke(); g.restore(); };
+
+function frameGame(t, dt) {
+  const g = cx, s = cell, ease = calm.matches ? 1 : 1 - Math.exp(-dt * 20), items = P.items;
+  if (shown < beam.len) shown = Math.min(beam.len, shown + dt * Math.max(38, beam.len * 2.4));
+  const full = shown >= beam.len - .001;
+  if (lock && full && !wonAt) celebrate();
+  boost = Math.max(0, boost - dt * .7);
+  let order = 0;
+  lit.forEach((v, q) => {
+    const on = shown >= hitAt[q]; if (on) order++;
+    if (on && v < .05) { lit[q] = .06; sfx.gem(order - 1); const c = G.gem.indexOf(q); burst(c % G.w + .5, (c / G.w | 0) + .5, 9, GEM, 1.7); }
+    lit[q] += ((on ? 1 : 0) - lit[q]) * (calm.matches ? 1 : 1 - Math.exp(-dt * 11));
+    if (!on && lit[q] < .05) lit[q] = 0;
+  });
+
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  g.save(); g.globalCompositeOperation = 'lighter'; blob(g, glowO, W / 2, H / 2, Math.max(W, H) * .75, .07 + .1 * boost); g.restore();
+  if (plate) g.drawImage(plate, 0, 0, W, H);
+  const pts = beamPts(shown), k = 1 + boost * .8;
+  beamGlow(g, pts, s, k);
+
+  // Zielfelder beim Ziehen
+  if (drag) {
+    if (drag.moved) for (let c = 0; c < G.w * G.h; c++) if (free(G, items.filter((_, i) => i !== drag.i), c)) { g.fillStyle = VIO; g.globalAlpha = .2; g.beginPath(); g.arc(ox + (c % G.w + .5) * s, oy + ((c / G.w | 0) + .5) * s, s * .07, 0, TAU); g.fill(); g.globalAlpha = 1; }
+    if (drag.cell >= 0) ringAt(g, ox + (drag.cell % G.w + .5) * s, oy + ((drag.cell / G.w | 0) + .5) * s, s * .47, VIO, 2.5);
+  }
+  const on = new Map(); beam.cells.forEach((c, i) => { if (!on.has(c)) on.set(c, i); });
+  const lv = live();
+  look.forEach((l, i) => {
+    let tx = items[i].c % G.w, ty = items[i].c / G.w | 0;
+    if (drag?.i === i) {
+      if (drag.cell >= 0) { tx = drag.cell % G.w; ty = drag.cell / G.w | 0; if (!drag.kb) { tx += (drag.x - tx) * .25; ty += (drag.y - ty) * .25; } } else if (!drag.kb) { tx = drag.x; ty = drag.y; }
+    }
+    l.x += (tx - l.x) * ease; l.y += (ty - l.y) * ease; l.a += (l.ta - l.a) * ease;
+  });
+  const pos = i => { const l = look[i]; let x = ox + (l.x + .5) * s, y = oy + (l.y + .5) * s; if (shake?.i === i) x += Math.sin(shake.t * 46) * shake.t * 14; return [x, y]; };
+  if (shake && (shake.t -= dt) <= 0) shake = null;
+  look.forEach((l, i) => { if (drag?.i !== i) drawBase(g, ...pos(i), s, items[i].loose); });
+  drawSource(g, ox + (G.src % G.w + .5) * s, oy + ((G.src / G.w | 0) + .5) * s, s, G.dir);
+  beamCore(g, pts, s, t, k);
+  G.gem.forEach((q, c) => { if (q >= 0) drawGem(g, ox + (c % G.w + .5) * s, oy + ((c / G.w | 0) + .5) * s, s * (1 + .12 * boost), lit[q], t); });
+  const hot = i => on.has(lv[i].c) && shown >= on.get(lv[i].c);
+  look.forEach((l, i) => { if (drag?.i !== i) drawBlade(g, ...pos(i), s, l.a, hot(i)); });
+
+  // Strahlende: Aufprall
+  const e = pts[pts.length - 1];
+  g.save(); g.globalCompositeOperation = 'lighter'; blob(g, glowO, e[0], e[1], s * (full ? .5 : .3), .9); blob(g, glowW, e[0], e[1], s * .16, 1); g.restore();
+  if (full && !calm.matches && Math.random() < dt * 16) { const a = Math.atan2(-DY[beam.dir], -DX[beam.dir]) + (Math.random() - .5) * 2.4; parts.push({ x: (e[0] - ox) / s, y: (e[1] - oy) / s, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, l: 1, d: 3.2, col: '#ffb27a' }); }
+
+  if (drag) {
+    const [x, y] = pos(drag.i), z = s * (drag.moved || drag.kb ? 1.14 : 1);
+    g.save(); g.fillStyle = '#0007'; rr(g, x - .4 * z, y - .24 * z, .8 * z, .8 * z, .18 * z); g.fill(); g.restore();
+    g.globalAlpha = drag.cell < 0 ? .7 : 1; drawBase(g, x, y, z, true); g.globalAlpha = 1; drawBlade(g, x, y, z, look[drag.i].a, drag.cell >= 0 && hot(drag.i));
+  }
+
+  // Tipp
+  if (P.hint && !lock && !drag) {
+    const h = P.hint, [x, y] = pos(h.i), p = calm.matches ? .5 : .5 + .5 * Math.sin(t * 5);
+    g.save(); g.lineCap = 'round'; g.strokeStyle = g.fillStyle = '#fff';
+    ringAt(g, x, y, s * (.47 + .04 * p), '#fff', 3);
+    if (h.turn) for (const a0 of [-.5, Math.PI - .5]) {
+      const r = s * .36, a1 = a0 + 1.15; g.lineWidth = Math.max(2.5, s * .045); g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke();
+      const hx = x + Math.cos(a1) * r, hy = y + Math.sin(a1) * r; g.save(); g.translate(hx, hy); g.rotate(a1 + Math.PI / 2); g.beginPath(); g.moveTo(s * .11, 0); g.lineTo(-s * .04, -s * .08); g.lineTo(-s * .04, s * .08); g.closePath(); g.fill(); g.restore();
+    } else {
+      const zx = ox + (h.to % G.w + .5) * s, zy = oy + ((h.to / G.w | 0) + .5) * s, L = Math.hypot(zx - x, zy - y), u = (zx - x) / L, v = (zy - y) / L;
+      g.globalAlpha = .16 + .16 * p; rr(g, zx - s * .44, zy - s * .44, s * .88, s * .88, s * .16); g.fill(); g.globalAlpha = 1; ringAt(g, zx, zy, s * (.44 + .04 * p), '#fff', 3, [s * .14, s * .1]);
+      if (L > s * 1.2) { g.lineWidth = 3; g.setLineDash([2, 9]); g.lineDashOffset = calm.matches ? 0 : -t * 26; g.beginPath(); g.moveTo(x + u * s * .55, y + v * s * .55); g.lineTo(zx - u * s * .55, zy - v * s * .55); g.stroke(); }
+    }
+    g.restore();
+  }
+  if (keys && cur >= 0 && !lock) ringAt(g, ox + (cur % G.w + .5) * s, oy + ((cur / G.w | 0) + .5) * s, s * .45, '#fff', 2);
+  drawParts(g, dt, s, ox, oy);
+}
+function drawParts(g, dt, s, x0, y0) {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  parts = parts.filter(p => (p.l -= dt * p.d) > 0);
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .97; p.vy *= .97; g.globalAlpha = p.l; g.fillStyle = p.col; g.beginPath(); g.arc(x0 + p.x * s, y0 + p.y * s, s * .035 * (.4 + p.l), 0, TAU); g.fill(); }
+  g.restore();
+}
+
+// ---------- Eingabe: Maus, Touch, Tastatur ----------
+function where(e) { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left - ox) / cell, y = (e.clientY - b.top - oy) / cell; return { x: x - .5, y: y - .5, c: x < 0 || y < 0 || x >= G.w || y >= G.h ? -1 : (y | 0) * G.w + (x | 0) }; }
+let press = null;
+cv.addEventListener('pointerdown', e => {
+  keys = false; if (lock || press || e.button > 0) return;
+  if (drag?.kb) endDrag(false);
+  const p = where(e), i = P.items.findIndex(m => m.c === p.c); if (i < 0) return;
+  press = { id: e.pointerId, i, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch {}
+});
+cv.addEventListener('pointermove', e => {
+  if (!press) { if (e.pointerType === 'mouse') { const m = !lock && P.items.find(q => q.c === where(e).c); cv.style.cursor = m ? m.loose ? 'grab' : 'pointer' : ''; } return; }
+  if (e.pointerId !== press.id) return;
+  const far = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+  if (!drag) {
+    if (far < 9) return;
+    if (!P.items[press.i].loose) { if (!press.told && far > cell * .5) { press.told = true; shake = { i: press.i, t: .3 }; sfx.no(); $('msg').textContent = 'Dieser Spiegel ist festgeschraubt. Antippen dreht ihn.'; } return; }
+    drag = { i: press.i, cell: P.items[press.i].c, moved: true, x: 0, y: 0 }; sfx.lift(); cv.style.cursor = 'grabbing';
+  }
+  const p = where(e); drag.x = p.x; drag.y = p.y; aim(p.c);
+});
+function aim(c) {                            // Vorschau: Strahl sofort mit neuem Feld rechnen
+  const ok = free(G, P.items.filter((_, i) => i !== drag.i), c) ? c : drag.kb ? drag.cell : -1;
+  if (ok !== drag.cell) { drag.cell = ok; retrace(); }
+}
+function endDrag(drop) {
+  const { i, cell: c } = drag, from = P.items[i].c; drag = null; cv.style.cursor = '';
+  if (drop && c >= 0 && c !== from) commit({ i, to: c }); else { if (drop && c < 0) sfx.no(); retrace(); }
+}
+const up = ok => e => {
+  if (!press || e.pointerId !== press.id) return;
+  const p = press; press = null;
+  if (drag) endDrag(ok); else if (ok && !p.told && !lock) commit({ i: p.i, turn: true });
+};
+cv.addEventListener('pointerup', up(true)); cv.addEventListener('pointercancel', up(false));
+cv.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (view !== 'game' || e.metaKey || e.ctrlKey && e.key !== 'z' || e.altKey) return;
+  const k = e.key.toLowerCase(), dir = ['arrowright', 'arrowdown', 'arrowleft', 'arrowup'].indexOf(k), onBoard = document.activeElement === cv;
+  if (k === 'escape') { if (drag) endDrag(false); else goMap(); return; }
+  if (press) return;
+  if (k === 'z') { e.preventDefault(); undo(); return; }
+  if (k === 'r' && !e.ctrlKey) { restart(); return; }
+  if (k === 't' && !e.ctrlKey) { hint(); return; }
+  if (!onBoard || lock) return;
+  const i = P.items.findIndex(m => m.c === cur);
+  if (dir >= 0) {
+    e.preventDefault(); keys = true;
+    if (cur < 0) cur = P.items[0].c; else { const n = step(G, cur, dir); if (n >= 0) cur = n; }
+    if (drag) aim(cur);
+    const m = P.items.findIndex(q => q.c === cur);
+    say(`Spalte ${cur % G.w + 1}, Zeile ${(cur / G.w | 0) + 1}: ${m >= 0 ? (P.items[m].loose ? 'loser' : 'fester') + ' Spiegel' : G.wall[cur] ? 'Wand' : G.gem[cur] >= 0 ? 'Kristall' : cur === G.src ? 'Quelle' : 'frei'}`);
+  } else if (k === ' ' || k === 'enter') { e.preventDefault(); keys = true; if (drag) endDrag(true); else if (i >= 0) commit({ i, turn: true }); }
+  else if (k === 'm') { keys = true; if (drag) endDrag(true); else if (i >= 0 && P.items[i].loose) { drag = { i, cell: cur, kb: true }; sfx.lift(); say('Loser Spiegel aufgenommen.'); } }
+});
+cv.addEventListener('focus', () => { if (cv.matches(':focus-visible')) { keys = true; if (cur < 0 && P) cur = P.items[0].c; } });
+cv.addEventListener('blur', () => { keys = false; if (drag?.kb) endDrag(false); });
+
+// ---------- Levelübersicht: der Strahl zeigt den Fortschritt ----------
+const mc = $('mc'), mx = mc.getContext('2d');
+let mw = 0, mh = 0, mdpr = 1, route = [], mshown = 0, mplate = null, mscale = 50;
+const front = () => { let i = 0; while (i < LEVELS.length && S.done[i]) i++; return i; };
+function buildMap() {
+  const cols = $('mapin').clientWidth >= 640 ? 5 : 3, side = cols === 5 ? .62 : .5, f = front();
+  $('nodes').style.gridTemplateColumns = `minmax(0,${side}fr) repeat(${cols},minmax(0,1fr)) minmax(0,${side}fr)`;
+  $('nodes').innerHTML = LEVELS.map((L, i) => {
+    const r = i / cols | 0, k = i % cols, c = r % 2 ? cols - 1 - k : k, d = S.done[i], ok = open(i);
+    return `<li style="grid-area:${r + 1}/${c + 2}"><button id="lv${i + 1}" data-i="${i}" ${ok ? '' : 'disabled'} aria-label="Level ${i + 1}, ${L.name}, ${d ? `${d.s} von 3 Sternen, bestes Ergebnis ${zug(d.m)}` : ok ? 'offen' : 'gesperrt'}"><i></i><b>${i + 1}</b><span>${d ? [1, 2, 3].map(q => starSvg(d.s >= q, 16)).join('') : ''}</span></button></li>`;
+  }).join('');
+  $('nodes').dataset.cols = cols;
+  const sum = Object.values(S.done).reduce((a, d) => a + d.s, 0);
+  $('sum').innerHTML = `${starSvg(true, 22)}<span>${sum} von ${LEVELS.length * 3}</span>`; $('sum').setAttribute('aria-label', `${sum} von ${LEVELS.length * 3} Sternen`);
+  const less = LEVELS.findIndex((_, i) => S.done[i] && S.done[i].s < 3), to = S.play ? S.play.lv : f < LEVELS.length ? f : Math.max(0, less);
+  $('go').dataset.i = to; $('go').textContent = S.play && (S.play.hist.length || S.play.tips) ? `Weiter mit Level ${to + 1}` : `Level ${to + 1} spielen`;
+  $('wipe').hidden = !f && !S.play; $('wipe').textContent = 'Fortschritt löschen'; $('wipe').dataset.sure = '';
+  placeMap();
+}
+function placeMap() {
+  if (view !== 'map') return;
+  const box = $('mapin').getBoundingClientRect(); mw = box.width; mh = box.height; if (mw < 20) return;
+  if ((mw >= 640 ? 5 : 3) !== +$('nodes').dataset.cols) return buildMap();
+  mdpr = Math.min(2, devicePixelRatio || 1); mc.width = mw * mdpr | 0; mc.height = mh * mdpr | 0;
+  const cols = +$('nodes').dataset.cols, at = [...document.querySelectorAll('#nodes i')].map(n => { const r = n.getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2]; });
+  const list = $('nodes').getBoundingClientRect(), side = cols === 5 ? .62 : .5, pad = list.width / (cols + 2 * side) * side / 2, lx = list.left - box.left + pad, rx = list.right - box.left - pad;
+  mscale = Math.min(58, (rx - lx) / (cols + 1));
+  route = [{ x: lx, y: at[0][1], src: true }];
+  at.forEach(([x, y], i) => {
+    route.push({ x, y, lv: i });
+    if (i % cols === cols - 1 && i < at.length - 1) { const right = (i / cols | 0) % 2 === 0, X = right ? rx : lx; route.push({ x: X, y, m: right ? 1 : 0 }, { x: X, y: at[i + 1][1], m: right ? 0 : 1 }); }
+  });
+  let d = 0; route.forEach((p, i) => { if (i) d += Math.hypot(p.x - route[i - 1].x, p.y - route[i - 1].y); p.d = d; });
+  mplate = document.createElement('canvas'); mplate.width = mc.width; mplate.height = mc.height;
+  const g = mplate.getContext('2d'); g.scale(mdpr, mdpr); g.globalAlpha = .5;
+  const q = 46, x0 = mw % q / 2; for (let y = 23; y < mh; y += q) for (let x = x0; x < mw; x += q) hole(g, x, y, 1.9);
+  g.globalAlpha = 1; g.strokeStyle = '#4a3f57'; g.lineWidth = 2; g.setLineDash([3, 8]); g.lineCap = 'round'; strokePath(g, route.map(p => [p.x, p.y]));
+}
+function frameMap(t, dt) {
+  const g = mx, s = mscale, f = front(), end = route.find(p => p.lv === Math.min(f, LEVELS.length - 1)); if (!end) return;
+  mshown = calm.matches ? end.d : Math.min(end.d, mshown + dt * Math.max(700, end.d * .9));
+  g.setTransform(mdpr, 0, 0, mdpr, 0, 0); g.clearRect(0, 0, mw, mh); g.drawImage(mplate, 0, 0, mw, mh);
+  const pts = []; for (const p of route) { if (p.d <= mshown) pts.push([p.x, p.y]); else { const a = route[route.indexOf(p) - 1], k = (mshown - a.d) / (p.d - a.d); pts.push([a.x + (p.x - a.x) * k, a.y + (p.y - a.y) * k]); break; } }
+  beamGlow(g, pts, s * 1.2);
+  for (const p of route) if (p.m >= 0) drawBase(g, p.x, p.y, s, false);
+  beamCore(g, pts, s, t);
+  drawSource(g, route[0].x, route[0].y, s, 0);
+  for (const p of route) {
+    if (p.m >= 0) drawBlade(g, p.x, p.y, s, p.m ? TAU / 8 : -TAU / 8, mshown >= p.d);
+    if (p.lv >= 0) {
+      const next = p.lv === f, k = next ? .35 + (calm.matches ? 0 : .2 * Math.sin(t * 4)) : 1;
+      g.globalAlpha = p.lv > f ? .5 : 1; drawGem(g, p.x, p.y, 62, mshown >= p.d - 2 ? (p.lv < f ? 1 : next ? k : 0) : 0, t); g.globalAlpha = 1;
+    }
+  }
+}
+
+// ---------- Ansichten und Knöpfe ----------
+function show(v) { view = v; $('map').hidden = v !== 'map'; $('game').hidden = v !== 'game'; }
+function goMap() { drag = press = null; show('map'); mshown = 0; buildMap(); $('map').scrollTop = 0; }
+const sound = () => { $('wave').style.display = S.snd ? '' : 'none'; $('mute').style.display = S.snd ? 'none' : ''; $('snd').setAttribute('aria-label', S.snd ? 'Ton ausschalten' : 'Ton einschalten'); };
+$('nodes').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) startLevel(+b.dataset.i); };
+$('go').onclick = () => startLevel(+$('go').dataset.i);
+$('home').onclick = goMap; $('undo').onclick = undo; $('again').onclick = restart; $('hint').onclick = hint;
+$('redo').onclick = () => startLevel(P.lv, true);
+$('next').onclick = () => P.lv === LEVELS.length - 1 ? goMap() : startLevel(P.lv + 1);
+$('snd').onclick = () => { S.snd = !S.snd; sound(); save(); sfx.turn(); };
+$('wipe').onclick = () => {
+  const b = $('wipe'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Wirklich alles löschen?'; return; }
+  S = { done: {}, snd: S.snd, play: null }; save(); mshown = 0; buildMap();
+};
+$('wipe').onblur = () => { $('wipe').dataset.sure = ''; $('wipe').textContent = 'Fortschritt löschen'; };
+
+const ro = new ResizeObserver(() => { if (view === 'game') { layout(); if (G) { const full = beam && shown >= beam.len; retrace(); if (full) shown = beam.len; } } else placeMap(); });
+ro.observe($('stage')); ro.observe($('mapin'));
+document.fonts?.ready.then(() => view === 'map' && placeMap());
+
+addEventListener('resize', () => { $('panel').style.minHeight = ''; });
+
+let prev = 0;
+function loop(ms) {
+  const dt = Math.min(.05, (ms - prev) / 1000 || .016); prev = ms;
+  if (view === 'game') frameGame(ms / 1000, dt); else frameMap(ms / 1000, dt);
+  requestAnimationFrame(loop);
+}
+function boot(d) {
+  S = clean(load() || d?.S); sound();
+  if (d?.view === 'game' && S.play) startLevel(S.play.lv); else goMap();
+  requestAnimationFrame(loop);
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ S, view }));
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+}
+</script>
+</body>
+</html>
