@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Spiegelstrahl</title>
-<meta name="claude:search" content="Spiegelstrahl ist ein Laser-Rätsel von Fast-Shift_J Studios. Auf einem Raster dreht man Spiegel durch Antippen und zieht lose Spiegel auf freie Felder, bis der orange Laserstrahl alle Kristalle trifft. 35 Level mit Prismen, Farben, Portalen, Türen und zwei Lasern, dazu ein tägliches Rätsel mit Serie und ein Level-Editor mit Codes zum Teilen. Dunkler Neon-Look. Laser puzzle game, light beam and mirror logic game, Browserspiel.">
+<meta name="claude:search" content="Spiegelstrahl ist ein Laser-Rätsel von Fast-Shift_J Studios. Auf einem Raster dreht man Spiegel durch Antippen und zieht lose Spiegel auf freie Felder, bis der orange Laserstrahl alle Kristalle trifft. 35 Level mit Prismen, Farben, Portalen, Türen und zwei Lasern, dazu ein tägliches Rätsel mit Serie, eine Blitzrunde auf Zeit und ein Level-Editor mit Codes zum Teilen. Dunkler Neon-Look. Laser puzzle game, light beam and mirror logic game, Browserspiel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b090d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Tilt+Neon&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Tilt+Neon&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--bg:#0b090d;--plate:#1b1720;--line:#3a3244;--ink:#f6efe9;--dim:#b3a8b9;--or:#ff7a1a;--gem:#5af0de;--vio:#b79cff}
 *{box-sizing:border-box;min-width:0}
@@ -51,6 +51,10 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 #week .now{outline:2px solid #ffe9d8;outline-offset:2px}
 #codego{flex:none}
 @media(max-width:639px){#day{padding:18px 16px}#dleft{display:contents}#dright{grid-area:1/2}#week,#dgo{grid-column:1/3}#week{justify-content:space-between}#dstreak{font-size:48px}#dright span{font-size:14px}}
+#blitz{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:14px;padding:16px 22px;border-radius:18px;background:var(--plate);border:1px solid var(--line)}
+#blitz p{color:var(--dim);margin-top:4px}#blitz button{border-color:var(--or)}
+#goal div{display:grid;justify-items:start;min-width:64px;font-variant-numeric:tabular-nums}#goal .hurry strong{color:#ff8a70}
+@media(max-width:639px){#blitz{padding:16px}#blitz button{width:100%}}
 .chap{margin-top:34px}.chap>p,#build>p{color:var(--dim)}
 .track{position:relative;margin-top:14px}
 .track canvas{position:absolute;left:-36px;top:-36px;pointer-events:none}
@@ -119,7 +123,7 @@ dialog p{margin:8px 0 14px;color:var(--dim)}dialog div{display:flex;gap:10px;mar
 #won div:last-child button{min-height:48px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:620px) and (max-width:899px){#msg{min-height:0;font-size:14px}#panel>div{gap:8px}#tools button{min-height:52px;gap:1px}#shine svg{width:26px;height:26px}#won h2{display:none}#panel>#won{gap:6px}#won div:last-child button{min-height:44px}}
-@media(max-height:720px),(max-width:360px){#panel>#edit{gap:4px}#emsg{min-height:20px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#sizes button,#tray button,#eact button{min-height:40px}}
+@media(max-height:720px),(max-width:360px){#panel>#edit{gap:4px}#emsg{min-height:20px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#sizes button,#tray button,#eact button{min-height:44px}}
 @media(max-width:899px) and (max-height:520px) and (min-aspect-ratio:13/10){#emsg{white-space:normal}}
 @media(min-width:900px),(min-aspect-ratio:13/10) and (max-height:520px){
 #game{grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(280px,32vw,360px)}
@@ -145,6 +149,7 @@ dialog p{margin:8px 0 14px;color:var(--dim)}dialog div{display:flex;gap:10px;mar
       <div id="dleft"><div><h2>Tagesrätsel</h2><p id="dday"></p><p id="dinfo"></p></div><div id="week" role="img"></div><button id="dgo" class="main">Heutiges Rätsel spielen</button></div>
       <div id="dright"><strong id="dstreak">0</strong><span id="dstreakl">Tage in Folge</span></div>
     </section>
+    <section id="blitz"><div><h2>Blitzrunde</h2><p id="brec"></p></div><button id="bgo">Blitzrunde starten</button></section>
     <div id="chaps"></div>
     <section id="build">
       <h2>Eigene Rätsel</h2><p>Baue ein Rätsel, teste es und teile es per Code.</p>
@@ -174,7 +179,7 @@ dialog p{margin:8px 0 14px;color:var(--dim)}dialog div{display:flex;gap:10px;mar
       <div id="tools">
         <button id="undo"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 010 11H9"/></svg>Rückgängig</button>
         <button id="again"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M19.5 13a7.5 7.5 0 11-2.2-6.3L20 9"/><path d="M20 4v5h-5"/></svg>Neustart</button>
-        <button id="hint"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.5 14.5a6 6 0 117 0c-.6.5-1 1-1 1.700H9.500c0-.7-.4-1.200-1-1.700z"/></svg>Tipp (+1&nbsp;Zug)</button>
+        <button id="hint"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.5 14.5a6 6 0 117 0c-.6.5-1 1-1 1.700H9.500c0-.7-.4-1.200-1-1.700z"/></svg><span id="hintl">Tipp (+1&nbsp;Zug)</span></button>
       </div>
     </div>
     <div id="won" hidden>
@@ -444,7 +449,7 @@ function faults(map) {
 
 // ---------- Level: par = bewiesene Mindestzahl an Zügen (siehe pruefen.mjs) ----------
 const LEVELS = [
-  { name: 'Erster Funke', par: 1, tip: 'Tippe den Spiegel an, um ihn zu drehen. Der Strahl muss den Kristall treffen.',
+  { name: 'Erster Funke', par: 1, tip: 'Tippe auf den Spiegel. Er lenkt den Laser zum Kristall.',
     map: ['.....', '...*.', '.....', '>..b.', '.....'] },
   { name: 'Um zwei Ecken', par: 2, tip: 'Der Strahl läuft durch Kristalle hindurch. Triff sie alle.',
     map: ['.*..a', '.....', '....*', '.....', '>...b'] },
@@ -905,7 +910,7 @@ const zug = n => n === 1 ? '1 Zug' : n + ' Züge';
 // daily: {Tag: Züge}, own: eigene Rätsel [{map, par}], draft: Karte im Editor
 const KEY = 'spiegelstrahl.v1';
 const EMPTY = Array(7).fill('......');
-let S = { done: {}, snd: true, play: null, dplay: null, daily: {}, own: [], draft: EMPTY };
+let S = { blitz: 0, done: {}, snd: true, play: null, dplay: null, daily: {}, own: [], draft: EMPTY };
 const dayMap = n => DAILY[(n % DAILY.length + DAILY.length) % DAILY.length];
 function dayNow() { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 23)) / 864e5); }
 const okMap = m => Array.isArray(m) && m.length >= 4 && m.length <= 8 && m.every(r => typeof r === 'string' && r.length === m[0].length && /^[.#*123><^vabstABSTPpqXYxyHV]{4,8}$/.test(r));
@@ -914,10 +919,13 @@ function cleanPlay(p, map) {
   const G = parse(map), I = p.items; if (!Array.isArray(I) || I.length !== G.items.length || !Array.isArray(p.hist)) return null;
   const items = G.items.map((m, i) => ({ ...m, c: I[i]?.c, o: I[i]?.o }));
   if (!items.every((m, i) => m.k === 2 ? m.o === G.items[i].o && canPut(G, items, i, m.c) : (m.o === 0 || m.o === 1) && (m.loose ? canPut(G, items, i, m.c) : m.c === G.items[i].c))) return null;
-  return solved(G, items) ? null : { items, hist: p.hist, tips: p.tips | 0, hint: p.hint || null };
+  const has = i => Number.isInteger(i) && i >= 0 && i < items.length, h = p.hint;
+  if (!p.hist.every(e => e && has(e.i) && Number.isInteger(e.c) && e.c >= 0 && e.c < G.N && (e.o === 0 || e.o === 1))) return null;
+  const hint = h && has(h.i) && (h.turn || canPut(G, items, h.i, h.to)) ? h : null;
+  return solved(G, items) ? null : { items, hist: p.hist, tips: Math.max(0, p.tips | 0), hint };
 }
 function clean(o) {
-  const r = { done: {}, snd: o?.snd !== false, play: null, dplay: null, daily: {}, own: [], draft: okMap(o?.draft) ? o.draft : EMPTY };
+  const r = { blitz: Math.max(0, o?.blitz | 0), done: {}, snd: o?.snd !== false, play: null, dplay: null, daily: {}, own: [], draft: okMap(o?.draft) ? o.draft : EMPTY };
   LEVELS.forEach((L, i) => { const d = o?.done?.[i]; if (d && d.m >= L.par) r.done[i] = { s: starsFor(L.par, d.m), m: d.m }; });
   const p = cleanPlay(o?.play, LEVELS[o?.play?.lv]?.map); if (p) r.play = { ...p, lv: o.play.lv };
   const n = o?.dplay?.day, q = n === dayNow() && cleanPlay(o.dplay, decode(dayMap(n)).map); if (q) r.dplay = { ...q, day: n };
@@ -937,9 +945,9 @@ const tage = n => n === 1 ? '1 Tag' : n + ' Tage';
 
 let ac = null;
 function tone(f, len = .12, type = 'sine', vol = .12, wait = 0, to = f) {
-  if (!S.snd) return;
+  if (!S.snd || navigator.userActivation?.hasBeenActive === false) return;
   try {
-    ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume();
+    ac ||= new AudioContext(); if (ac.state !== 'running') ac.resume();
     const t = ac.currentTime + wait, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + len);
@@ -948,10 +956,11 @@ function tone(f, len = .12, type = 'sine', vol = .12, wait = 0, to = f) {
 }
 const NOTE = [523, 659, 784, 988, 1175];
 const sfx = {
-  turn: () => tone(340, .07, 'triangle', .13, 0, 520), lift: () => tone(240, .06, 'triangle', .09, 0, 330),
-  drop: () => tone(210, .1, 'triangle', .18, 0, 110), no: () => tone(150, .13, 'square', .04, 0, 110),
-  gem: n => { tone(NOTE[n % 5], .5, 'sine', .11); tone(NOTE[n % 5] * 2, .3, 'sine', .04, .02); },
-  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .6, 'sine', .09, .09 * i)),
+  turn: () => { const p = .96 + Math.random() * .08; tone(340 * p, .07, 'triangle', .13, 0, 520 * p); tone(1900 * p, .035, 'sine', .035, .05, 1500 * p); }, lift: () => tone(240, .06, 'triangle', .09, 0, 330),
+  drop: () => { tone(210, .1, 'triangle', .18, 0, 110); tone(95, .14, 'sine', .16, .01, 60); }, no: () => tone(150, .13, 'square', .04, 0, 110),
+  gem: n => { tone(NOTE[n % 5], .5, 'sine', .11); tone(NOTE[n % 5] * 2, .35, 'sine', .045, .02); tone(NOTE[n % 5] * 3, .22, 'sine', .018, .05); },
+  win: s => { [262, 392, 523].forEach(f => tone(f, 1.1, 'sine', .06)); for (let i = 0; i < s; i++) { const f = [784, 988, 1319][i]; tone(f, .5, 'sine', .1, .12 + i * .16); tone(f * 2, .3, 'sine', .035, .14 + i * .16); } },
+  tick: () => tone(1150, .04, 'square', .02), over: () => { tone(392, .3, 'triangle', .12, 0, 330); tone(262, .6, 'triangle', .12, .2, 196); },
 };
 
 // ---------- Zeichnen: gemeinsame Bausteine ----------
@@ -1108,6 +1117,7 @@ let view = 'map', X = null, G = null, P = null, lock = false;
 let look = [];                               // angezeigte Lage je Teil {x, y, a, ta}
 let light = null, shown = 0, lit = [], doorAt = [0, 0], onAt = new Map(), drag = null, cur = -1, keys = false;
 let press = null, parts = [], boost = 0, shake = null, wonAt = 0;
+let rings = [], pop = [], run = null;       // Effekte; run: laufende Blitzrunde
 const count = () => P.hist.length + P.tips;
 const say = t => { $('say').textContent = t; };
 const editing = () => X?.kind === 'edit';
@@ -1142,14 +1152,14 @@ function segPts(s) {
 
 const angle = m => m.k === 2 ? 0 : m.o ? TAU / 8 : -TAU / 8;
 function resetBoard() {
-  lock = false; drag = press = null; parts = []; boost = 0; wonAt = 0; light = null; shown = .44; lit = new Array(G.gems).fill(0); doorAt = [0, 0];
-  look = P.items.map(m => ({ x: m.c % G.w, y: m.c / G.w | 0, a: angle(m), ta: angle(m) }));
+  lock = false; drag = press = null; parts = []; boost = 0; wonAt = 0; light = null; shown = .44; lit = new Array(G.gems).fill(0); pop = new Array(G.gems).fill(0); doorAt = [0, 0]; rings = [];
+  look = P.items.map(m => ({ x: m.c % G.w, y: m.c / G.w | 0, a: angle(m), ta: angle(m), v: 0, p: 0 }));
 }
 function begin(ctx, fresh) {
   const L = ctx.L, slot = ctx.kind === 'lv' ? 'play' : ctx.kind === 'day' ? 'dplay' : '';
   X = ctx; G = parse(L.map); const now = slot && S[slot], same = now && (slot === 'play' ? now.lv === ctx.i : now.day === ctx.i);
   P = same && !fresh ? now : { items: G.items, hist: [], tips: 0, hint: null, ...(slot === 'play' ? { lv: ctx.i } : slot ? { day: ctx.i } : {}) };
-  if (slot) S[slot] = P;
+  if (same) S[slot] = P;                     // sonst erst beim ersten Zug: Reinschauen löscht kein angefangenes Level
   cur = -1; resetBoard();
   $('name').textContent = L.name; $('num').textContent = ctx.sub;
   $('play').hidden = false; $('won').hidden = $('edit').hidden = true; $('panel').style.minHeight = '';
@@ -1171,6 +1181,8 @@ function tipFor(map) {
 }
 function panel() {
   if (editing()) return editPanel();
+  $('hintl').textContent = X.kind === 'blitz' ? 'Weiter (−5\u00a0s)' : 'Tipp (+1\u00a0Zug)';
+  if (X.kind === 'blitz') return blitzPanel();
   const { par, tip } = X.L, n = count(), st = par ? starsFor(par, n) : 3;
   $('goal').innerHTML = (par ? [[1, 'gelöst'], [2, `bis ${two(par)}`], [3, `bis ${par}`]] : [[1, ''], [2, 'offen'], [3, '']]).map(([k, t]) => `<span class="${st >= k ? '' : 'off'}">${starSvg(st >= k, 26)}${t}</span>`).join('');
   $('goal').setAttribute('aria-label', `Noch ${st} von 3 Sternen möglich`); $('goal').setAttribute('role', 'img');
@@ -1178,11 +1190,14 @@ function panel() {
   $('undo').disabled = !P.hist.length; $('again').disabled = !P.hist.length && !P.tips;
   $('msg').textContent = !P.hint ? tip : P.hint.turn ? 'Tipp: Drehe den markierten Spiegel.' : P.items[P.hint.i].k === 2 ? 'Tipp: Schieb die markierte Wand auf das leuchtende Feld.' : 'Tipp: Zieh den markierten Spiegel auf das leuchtende Feld.';
 }
+const keep = () => { if (X.kind === 'lv') S.play = P; else if (X.kind === 'day') S.dplay = P; };
 function commit(mv) {
   if (lock) return;
+  keep();
   const m = P.items[mv.i];
   P.hist.push({ i: mv.i, c: m.c, o: m.o }); P.items = apply(P.items, mv); P.hint = null;
   if (mv.turn) { look[mv.i].ta += TAU / 4; sfx.turn(); } else sfx.drop();
+  look[mv.i].p = 1; ring(P.items[mv.i].c, P.items[mv.i].loose ? VIO : '#cfc7dc', .75);
   retrace(); panel();
   say(`${mv.turn ? 'Spiegel gedreht' : 'Teil verschoben'}. ${light.hits.size} von ${G.gems} Kristallen leuchten.`);
   if (light.hits.size === G.gems) win(); else save();
@@ -1190,46 +1205,80 @@ function commit(mv) {
 function win() {
   const n = count(), s = X.L.par ? starsFor(X.L.par, n) : 3; lock = true; P.won = { n, s, tips: P.tips };
   if (X.kind === 'lv') { const d = S.done[X.i]; if (!d || n < d.m) S.done[X.i] = { s, m: n }; S.play = null; }
-  if (X.kind === 'day') { if (!(S.daily[X.i] <= n)) S.daily[X.i] = n; S.dplay = null; }
+  if (X.kind === 'blitz') { run.score++; run.left += 10; }
+  if (X.kind === 'day') { if (X.i >= dayNow() - 1 && !(S.daily[X.i] <= n)) S.daily[X.i] = n; S.dplay = null; }
   if (X.kind === 'test' && !P.tips) proof = { map: X.L.map.join(), par: Math.min(n, proof?.map === X.L.map.join() ? proof.par : 99) };
   save();
 }
 function celebrate() {                       // sobald alles Licht angekommen ist
   const par = X.L.par, { n, s, tips } = P.won, last = X.kind === 'lv' && X.i === LEVELS.length - 1, k = streak();
-  wonAt = 1; boost = 1; sfx.win();
+  wonAt = 1; boost = 1; sfx.win(X.kind === 'blitz' ? 1 : s); rings.push({ x: G.w / 2, y: G.h / 2, r: Math.max(G.w, G.h) * .75, t: 0, d: 1.5, col: '#ffb27a' });
   G.gem.forEach((q, c) => { if (q >= 0) burst(c % G.w + .5, (c / G.w | 0) + .5, 12, G.col[q] ? RAY[G.col[q]] : GEM, 2.6); });
+  if (X.kind === 'blitz') return panel();     // geht gleich von selbst weiter
   $('shine').innerHTML = [1, 2, 3].map(q => starSvg(s >= q, 46)).join('');
   $('wonp').textContent = (!par ? `Gelöst mit ${n === 1 ? '1 Zug' : n + ' Zügen'}.` : s === 3 ? `Perfekt: ${zug(n)}, weniger geht nicht.` : `Gelöst mit ${n === 1 ? '1 Zug' : n + ' Zügen'}. Für drei Sterne ${par === 1 ? 'darf es nur 1 Zug' : `dürfen es höchstens ${par}`} sein.`) + (tips ? ` Darin ${tips === 1 ? 'steckt 1 Tipp' : `stecken ${tips} Tipps`}.` : '');
-  $('wonh').textContent = X.kind === 'day' ? `${tage(k)} in Folge` : last && LEVELS.every((_, i) => S.done[i]) ? `Alle ${LEVELS.length} Level gelöst` : 'Alle Kristalle leuchten';
-  $('next').textContent = X.kind === 'test' ? 'Zum Editor' : X.kind !== 'lv' || last ? 'Zur Übersicht' : 'Nächstes Level';
+  $('wonh').textContent = X.kind === 'day' && k ? `${tage(k)} in Folge` : last && LEVELS.every((_, i) => S.done[i]) ? `Alle ${LEVELS.length} Level gelöst` : 'Alle Kristalle leuchten';
+  won(X.kind === 'test' ? 'Zum Editor' : X.kind !== 'lv' || last ? 'Zur Übersicht' : 'Nächstes Level');
+  say(`Gelöst, ${s} von 3 Sternen.`);
+}
+function won(label) {                        // Ergebnis statt Knopfleiste zeigen
+  $('next').textContent = label;
   const f = document.activeElement; $('panel').style.minHeight = $('panel').offsetHeight + 'px';   // Brett soll nicht springen
   $('play').hidden = true; $('won').hidden = false;
   if (keys || f && $('play').contains(f)) $('next').focus();
-  say(`Gelöst, ${s} von 3 Sternen.`);
 }
 function undo() {
   if (editing()) return editUndo();
   if (lock || drag || !P.hist.length) return;
   const h = P.hist.pop(), m = P.items[h.i];
-  if (m.o !== h.o) look[h.i].ta -= TAU / 4;
+  if (m.o !== h.o) look[h.i].ta -= TAU / 4; look[h.i].p = .6;
   P.items = P.items.map((q, i) => i === h.i ? { ...q, c: h.c, o: h.o } : q); P.hint = null;
   sfx.lift(); retrace(); panel(); save(); say('Zug zurückgenommen.');
 }
 function restart() { if (drag || editing()) return; sfx.lift(); begin(X, true); say('Neu gestartet.'); }
 function hint() {
-  if (lock || drag || P.hint || editing()) return;
+  if (lock || drag || editing()) return;
+  if (X.kind === 'blitz') { run.left -= 5; sfx.lift(); return nextBlitz(); }
+  if (P.hint) { panel(); ring(P.items[P.hint.i].c, '#fff', 1); tone(880, .15, 'sine', .05); return; }
   const r = solve(G, P.items, { budget: 1.5e6 });
   if (!r?.moves?.length) { $('msg').textContent = r?.cut ? 'Dieses Rätsel ist zu verzweigt für einen Tipp.' : 'Von hier aus gibt es keine Lösung.'; return; }
-  P.hint = r.moves[0]; P.tips++; tone(880, .25, 'sine', .08); panel(); save(); say($('msg').textContent);
+  keep(); P.hint = r.moves[0]; P.tips++; tone(880, .25, 'sine', .08); panel(); save(); say($('msg').textContent);
+}
+
+// ---------- Blitzrunde: so viele Rätsel wie möglich, jedes gelöste bringt Zeit ----------
+function startBlitz() { run = { left: 90, score: 0, used: new Set(), sec: 99 }; nextBlitz(); }
+function nextBlitz() {                       // aus dem geprüften Vorrat, ohne die Tagesrätsel der nächsten Wochen
+  const n = DAILY.length, kinds = run.score < 3 ? [5] : run.score < 7 ? [5, 1, 0] : [1, 0, 2, 3, 6], now = dayNow(), list = [];
+  for (let i = 0; i < n; i++) if (kinds.includes(i % 7) && !run.used.has(i) && ((i - now) % n + n) % n > 30) list.push(i);
+  const i = list[Math.random() * list.length | 0]; run.used.add(i);
+  const L = decode(DAILY[i]); begin({ kind: 'blitz', L: { map: L.map, par: 0, name: 'Blitzrunde', tip: tipFor(L.map) }, sub: S.blitz ? `Dein Rekord: ${S.blitz}` : '+10 Sekunden pro Rätsel' });
+}
+function blitzPanel() {
+  const s = Math.max(0, Math.ceil(run.left)); run.sec = s;
+  $('goal').removeAttribute('role'); $('goal').innerHTML = `<div class="${s <= 10 ? 'hurry' : ''}"><strong>${s / 60 | 0}:${String(s % 60).padStart(2, '0')}</strong><small>Zeit</small></div>`;
+  $('moves').textContent = run.score; $('movesl').textContent = 'gelöst'; $('undo').disabled = $('again').disabled = !P.hist.length; $('msg').textContent = X.L.tip;
+}
+function blitzTick(dt) {
+  if (run.over) return;
+  if (lock) { if (wonAt && (wonAt += dt) > 1.75) nextBlitz(); return; }
+  run.left -= dt; const s = Math.ceil(run.left);
+  if (s <= 0) {
+    if (drag) endDrag(false);
+    press = null; run.over = lock = true; wonAt = 1; const best = run.score > S.blitz; if (best) { S.blitz = run.score; save(); }
+    sfx.over(); $('shine').innerHTML = ''; $('wonh').textContent = run.score === 1 ? '1 Rätsel gelöst' : `${run.score} Rätsel gelöst`;
+    $('wonp').textContent = best ? 'Neuer Rekord!' : S.blitz ? `Dein Rekord steht bei ${S.blitz}.` : 'Die Zeit ist um. Gleich nochmal?'; won('Zur Übersicht'); say(`Zeit um. ${$('wonh').textContent}.`);
+  } else if (s !== run.sec) { if (s <= 10) sfx.tick(); const keepMsg = $('msg').textContent; blitzPanel(); $('msg').textContent = keepMsg; }
 }
 
 // ---------- Brett: Maße und Darstellung ----------
+const ring = (c, col, r) => { if (!calm.matches) rings.push({ x: c % G.w + .5, y: (c / G.w | 0) + .5, r, t: 0, d: 3.2, col }); };
+const gl = document.createElement('canvas'), gx = gl.getContext('2d'); let glFor = null, calmFor = null; const under = document.createElement('canvas'), ux = under.getContext('2d');   // Lichtschein: nur neu malen, wenn sich das Licht ändert
 const cv = $('board'), cx = cv.getContext('2d');
 let cell = 60, ox = 0, oy = 0, rim = 12, W = 0, H = 0, dpr = 1, plate = null;
 function layout() {
   if (view !== 'game' || !G) return;
   const b = $('stage').getBoundingClientRect(); W = b.width; H = b.height; if (W < 20 || H < 20) return;
-  dpr = Math.min(3, devicePixelRatio || 1); cv.width = W * dpr | 0; cv.height = H * dpr | 0;
+  dpr = Math.min(3, devicePixelRatio || 1, Math.max(1, Math.sqrt(4e6 / (W * H)))); gl.width = W / 2 | 0; gl.height = H / 2 | 0; glFor = calmFor = null; cv.width = W * dpr | 0; cv.height = H * dpr | 0;
   rim = W < 500 ? 9 : 15;
   cell = Math.max(24, Math.min((W - 2 * rim - 14) / G.w, (H - 2 * rim - 14) / G.h, 104)); ox = (W - cell * G.w) / 2; oy = (H - cell * G.h) / 2;
   plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height;
@@ -1267,22 +1316,33 @@ function frameGame(t, dt) {
   let order = 0;
   lit.forEach((v, q) => {
     const on = shown >= (light.hits.get(q) ?? 1e9); if (on) order++;
-    if (on && v < .05) { lit[q] = .06; if (!editing()) { sfx.gem(order - 1); const c = G.gem.indexOf(q); burst(c % G.w + .5, (c / G.w | 0) + .5, 9, G.col[q] ? RAY[G.col[q]] : GEM, 1.7); } }
+    if (on && v < .05) { lit[q] = .06; if (!editing()) { pop[q] = 1; ring(G.gem.indexOf(q), G.col[q] ? RAY[G.col[q]] : GEM, 1.05); sfx.gem(order - 1); const c = G.gem.indexOf(q); burst(c % G.w + .5, (c / G.w | 0) + .5, 9, G.col[q] ? RAY[G.col[q]] : GEM, 1.7); } }
     lit[q] += ((on ? 1 : 0) - lit[q]) * (calm.matches ? 1 : 1 - Math.exp(-dt * 11));
     if (!on && lit[q] < .05) lit[q] = 0;
+    pop[q] = calm.matches ? 0 : Math.max(0, pop[q] - dt * 3);
   });
   doorAt = doorAt.map((v, k) => v + ((shown >= light.openAt[k] ? 1 : 0) - v) * (calm.matches ? 1 : 1 - Math.exp(-dt * 14)));
 
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  g.save(); g.globalCompositeOperation = 'lighter'; blob(g, glowO, W / 2, H / 2, Math.max(W, H) * .75, .07 + .1 * boost); g.restore();
-  if (plate) g.drawImage(plate, 0, 0, W, H);
   const k = 1 + boost * .8, rays = { 7: [], 1: [], 2: [], 4: [] }, tips = [];
   for (const q of light.segs) {
     const p = segPts(q); if (!p) continue; rays[q.m].push(p);
     const end = shown >= q.t + q.n - .001; if (!end || q.end !== 'alt') tips.push({ p: p[p.length - 1], m: q.m, d: q.dir, end });
   }
   const has = Object.keys(rays).map(Number).filter(m => rays[m].length);
-  for (const m of has) beamGlow(g, rays[m], s, k, RAY[m]);
+  if (!full || glFor !== light) {
+    gx.setTransform(gl.width / W, 0, 0, gl.height / H, 0, 0); gx.clearRect(0, 0, W, H);
+    for (const m of has) beamGlow(gx, rays[m], s, 1, RAY[m]); glFor = full ? light : null; calmFor = null;
+  }
+  const floor = (g, b) => {                  // Tisch samt Lichtschein
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.save(); g.globalCompositeOperation = 'lighter'; blob(g, glowO, W / 2, H / 2, Math.max(W, H) * .75, .07 + .1 * b); g.restore();
+    if (plate) g.drawImage(plate, 0, 0, W, H);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(gl, 0, 0, W, H); if (b) { g.globalAlpha = b * .8; g.drawImage(gl, 0, 0, W, H); } g.restore();
+  };
+  if (full && !boost) {                      // ruhiges Licht: fertiges Bild wiederverwenden
+    if (calmFor !== light) { under.width = cv.width; under.height = cv.height; floor(ux, 0); calmFor = light; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(under, 0, 0); g.globalCompositeOperation = 'source-over'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  } else floor(g, boost);
 
   // Zielfelder beim Ziehen
   if (drag) {
@@ -1295,18 +1355,20 @@ function frameGame(t, dt) {
     if (drag?.i === i) {
       if (drag.cell >= 0) { tx = drag.cell % G.w; ty = drag.cell / G.w | 0; if (!drag.kb) { tx += (drag.x - tx) * .25; ty += (drag.y - ty) * .25; } } else if (!drag.kb) { tx = drag.x; ty = drag.y; }
     }
-    l.x += (tx - l.x) * ease; l.y += (ty - l.y) * ease; l.a += (l.ta - l.a) * ease;
+    l.x += (tx - l.x) * ease; l.y += (ty - l.y) * ease; l.p = calm.matches ? 0 : Math.max(0, l.p - dt * 4.5);
+    if (calm.matches) l.a = l.ta; else for (let q = 0, h = dt / 6; q < 6; q++) { l.v += ((l.ta - l.a) * 620 - l.v * 30) * h; l.a += l.v * h; }   // federt leicht nach, auch bei wenigen Bildern stabil
   });
   const pos = i => { const l = look[i]; let x = ox + (l.x + .5) * s, y = oy + (l.y + .5) * s; if (shake?.i === i) x += Math.sin(shake.t * 46) * shake.t * 14; return [x, y]; };
+  const big = i => s * (1 + .17 * Math.sin(look[i].p * Math.PI));
   if (shake && (shake.t -= dt) <= 0) shake = null;
   G.door.forEach((d, c) => { if (d >= 0) drawDoor(g, ...mid(c), s, d, doorAt[d]); });
-  look.forEach((l, i) => { if (drag?.i !== i && items[i].k < 2) drawBase(g, ...pos(i), s, items[i].loose); });
+  look.forEach((l, i) => { if (drag?.i !== i && items[i].k < 2) drawBase(g, ...pos(i), big(i), items[i].loose); });
   G.src.forEach(q => drawSource(g, ...mid(q.c), s, q.d));
   G.port.forEach((o, c) => { if (portKind[c] >= 0) drawPortal(g, ...mid(c), s, t, portKind[c]); });
   for (const m of has) beamCore(g, rays[m], s, t, k, m);
   G.prism.forEach((p, c) => { if (p) drawPrism(g, ...mid(c), s, t, hotC(c)); });
-  G.gem.forEach((q, c) => { if (q >= 0) drawGem(g, ...mid(c), s * (1 + .12 * boost), lit[q], t, G.col[q], G.key[q]); });
-  look.forEach((l, i) => { if (drag?.i === i) return; if (items[i].k === 2) drawSlide(g, ...pos(i), s, items[i].o); else drawBlade(g, ...pos(i), s, l.a, hot(i), items[i].k === 1); });
+  G.gem.forEach((q, c) => { if (q >= 0) drawGem(g, ...mid(c), s * (1 + .12 * boost + .3 * Math.sin(pop[q] * Math.PI)), lit[q], t, G.col[q], G.key[q]); });
+  look.forEach((l, i) => { if (drag?.i === i) return; if (items[i].k === 2) drawSlide(g, ...pos(i), big(i), items[i].o); else drawBlade(g, ...pos(i), big(i), l.a, hot(i), items[i].k === 1); });
 
   // Strahlenden: Aufprall
   g.save(); g.globalCompositeOperation = 'lighter';
@@ -1339,7 +1401,22 @@ function frameGame(t, dt) {
     g.restore();
   }
   if (keys && cur >= 0 && !lock) ringAt(g, ox + (cur % G.w + .5) * s, oy + ((cur / G.w | 0) + .5) * s, s * .45, '#fff', 2);
+  rings = rings.filter(q => (q.t += dt * q.d) < 1);
+  for (const q of rings) { const e = 1 - (1 - q.t) ** 3; g.globalAlpha = (1 - q.t) * .8; g.strokeStyle = q.col; g.lineWidth = Math.max(1, s * .09 * (1 - q.t)); g.beginPath(); g.arc(ox + q.x * s, oy + q.y * s, s * q.r * (.35 + .65 * e), 0, TAU); g.stroke(); } g.globalAlpha = 1;
+  if (X.kind === 'lv' && (X.i === 0 || X.i === 3) && !S.done[X.i] && !P.hist.length && !P.hint && !lock && !press && !keys) demo(g, t, s, pos);
   drawParts(g, dt, s, ox, oy);
+}
+// Einstieg: Eine Hand macht in Level 1 das Tippen und in Level 4 das Ziehen vor
+function demo(g, t, s, pos) {
+  const still = calm.matches, q = still ? .5 : t % 2.2 / 2.2, i = P.items.findIndex(m => X.i ? m.loose : true), [x, y] = pos(i); let hx = x, hy = y, down = 0;
+  if (X.i) { const [zx, zy] = mid(0), e = Math.min(1, Math.max(0, (q - .25) / .45)), k = e * e * (3 - 2 * e); hx += (zx - x) * k; hy += (zy - y) * k; down = q > .15 && q < .8 ? 1 : 0; ringAt(g, zx, zy, s * .44, VIO, 2.5, [s * .14, s * .1]); }
+  else {
+    down = q > .4 && q < .6 ? 1 : 0; ringAt(g, x, y, s * (.47 + .03 * Math.sin(t * 5)), '#fff', 3);
+    const [cx, cy] = mid(G.gem.indexOf(0)); g.save(); g.setLineDash([2, 9]); g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = GEM; g.lineDashOffset = still ? 0 : -t * 22; strokePath(g, [[[x, y - s * .55], [cx, cy + s * .5]]]); g.restore();
+  }
+  if (down) { g.save(); g.globalAlpha = .35; g.fillStyle = '#fff'; g.beginPath(); g.arc(hx, hy, s * .3, 0, TAU); g.fill(); g.restore(); }
+  const z = s * (down ? .9 : 1); g.save(); g.translate(hx, hy + (down ? 0 : s * .1)); g.rotate(-.35); g.fillStyle = '#fff'; g.strokeStyle = '#0b090d'; g.lineWidth = s * .035; g.lineJoin = 'round';
+  g.beginPath(); g.roundRect(-.2 * z, .3 * z, .44 * z, .4 * z, .14 * z); g.roundRect(-.085 * z, 0, .17 * z, .5 * z, .085 * z); g.stroke(); g.fill(); g.restore();
 }
 function drawParts(g, dt, s, x0, y0) {
   g.save(); g.globalCompositeOperation = 'lighter';
@@ -1366,14 +1443,15 @@ cv.addEventListener('pointermove', e => {
     if (!P.items[press.i].loose) { if (!press.told && far > cell * .5) { press.told = true; shake = { i: press.i, t: .3 }; sfx.no(); $('msg').textContent = 'Dieser Spiegel ist festgeschraubt. Antippen dreht ihn.'; } return; }
     drag = { i: press.i, cell: P.items[press.i].c, moved: true, x: 0, y: 0 }; sfx.lift(); cv.style.cursor = 'grabbing';
   }
-  const p = where(e); drag.x = p.x; drag.y = p.y; aim(p.c);
+  const p = where(e); drag.x = p.x; drag.y = p.y; if (p.c !== P.items[drag.i].c || far > cell * .6) drag.away = true; aim(p.c);
 });
 function aim(c) {                            // Vorschau: Strahl sofort mit neuem Feld rechnen
   const ok = canPut(G, P.items, drag.i, c) ? c : drag.kb ? drag.cell : -1;
   if (ok !== drag.cell) { drag.cell = ok; retrace(); }
 }
 function endDrag(drop) {
-  const { i, cell: c } = drag, from = P.items[i].c; drag = null; cv.style.cursor = '';
+  const { i, cell: c } = drag, tap = drag.moved && !drag.away, from = P.items[i].c; drag = null; cv.style.cursor = '';
+  if (drop && tap && P.items[i].k < 2) { retrace(); return tapPiece(i); }   // leicht verwackeltes Antippen
   if (drop && c >= 0 && c !== from) commit({ i, to: c }); else { if (drop && c < 0) sfx.no(); retrace(); }
 }
 const up = ok => e => {
@@ -1385,11 +1463,14 @@ function tapPiece(i) {
   if (P.items[i].k < 2) return commit({ i, turn: true });
   shake = { i, t: .3 }; sfx.no(); $('msg').textContent = 'Schiebewände lassen sich nicht drehen, nur auf ihrer Schiene ziehen.';
 }
-cv.addEventListener('pointerup', up(true)); cv.addEventListener('pointercancel', up(false));
+cv.addEventListener('pointerup', up(true)); cv.addEventListener('pointercancel', up(false)); cv.addEventListener('lostpointercapture', up(false));
+// Verlässt man die Seite mitten im Ziehen, darf keine Eingabe hängen bleiben
+const letGo = () => { press = null; if (drag) endDrag(false); };
+addEventListener('blur', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', e => {
-  if (view !== 'game' || /INPUT/.test(document.activeElement?.tagName) || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey && e.key !== 'z' || e.altKey) return;
-  const k = e.key.toLowerCase(), dir = ['arrowright', 'arrowdown', 'arrowleft', 'arrowup'].indexOf(k), onBoard = document.activeElement === cv;
+  if (view !== 'game' || /INPUT/.test(document.activeElement?.tagName) || document.querySelector('dialog[open]') || (e.metaKey || e.ctrlKey) && e.key !== 'z' || e.altKey) return;
+  const k = e.key.toLowerCase(), dir = ['arrowright', 'arrowdown', 'arrowleft', 'arrowup'].indexOf(k), onBoard = document.activeElement === cv || document.activeElement === document.body;
   if (k === 'escape') { if (drag) endDrag(false); else goHome(); return; }
   if (press) return;
   if (k === 'z') { e.preventDefault(); undo(); return; }
@@ -1418,7 +1499,7 @@ const TOOLS = [
 ];
 let tool = 0, back = [], proof = null;       // proof: im Test ohne Tipp selbst gelöst
 function openEditor(map) {
-  if (map) { S.draft = map; back = []; save(); }
+  if (map && map.join() !== S.draft.join()) { back.push(S.draft); S.draft = map; save(); }   // Zurück holt den alten Entwurf wieder
   X = { kind: 'edit', L: { map: S.draft } }; cur = -1; load2(); 
   $('name').textContent = 'Editor'; $('num').textContent = 'Baue dein eigenes Rätsel';
   $('play').hidden = $('won').hidden = true; $('edit').hidden = false; $('panel').style.minHeight = '';
@@ -1495,7 +1576,7 @@ const front = c => { let i = c.from; while (i < c.from + c.n && S.done[i]) i++; 
 const tracks = CHAPTERS.map((c, k) => {
   const el = document.createElement('section'); el.className = 'chap';
   el.innerHTML = `<h2>${c.name}</h2><p>${c.info}</p><div class="track"><canvas aria-hidden="true"></canvas><ol aria-label="${c.name}"></ol></div>`; $('chaps').append(el);
-  const cv = el.querySelector('canvas'); return { c, el, cv, g: cv.getContext('2d'), ol: el.querySelector('ol'), box: el.querySelector('.track'), route: [], shown: 0, cols: 0 };
+  const cv = el.querySelector('canvas'); return { c, el, cv, g: cv.getContext('2d'), ol: el.querySelector('ol'), box: el.querySelector('.track'), route: [], shown: 0, cols: 0, gl: document.createElement('canvas'), key: null };
 });
 const PAD = 36;                              // Platz für den Lichtschein rund um die Strecke
 function buildMap() {
@@ -1511,7 +1592,8 @@ function buildMap() {
   $('sum').innerHTML = `${starSvg(true, 22)}<span>${sum} von ${all}</span>`; $('sum').setAttribute('aria-label', `${sum} von ${all} Sternen`);
   const f = LEVELS.findIndex((_, i) => !S.done[i]), less = LEVELS.findIndex((_, i) => S.done[i]?.s < 3), to = S.play ? S.play.lv : f >= 0 ? f : Math.max(0, less);
   $('go').dataset.i = to; $('go').textContent = S.play && (S.play.hist.length || S.play.tips) ? `Weiter mit Level ${to + 1}` : `Level ${to + 1} spielen`;
-  $('wipe').hidden = !Object.keys(S.done).length && !Object.keys(S.daily).length && !S.play && !S.own.length; $('wipe').textContent = 'Fortschritt löschen'; $('wipe').dataset.sure = '';
+  $('wipe').hidden = !Object.keys(S.done).length && !Object.keys(S.daily).length && !S.play && !S.own.length && !S.blitz; $('wipe').textContent = 'Fortschritt löschen'; $('wipe').dataset.sure = '';
+  $('brec').textContent = S.blitz ? `Dein Rekord: ${S.blitz}` : '90 Sekunden, jedes gelöste Rätsel bringt 10 dazu.';
   dayCard(); ownList(); placeMap();
 }
 let cardDay = null;
@@ -1565,7 +1647,10 @@ function frameMap(t, dt) {
     g.setTransform(T.d, 0, 0, T.d, 0, 0); g.clearRect(0, 0, T.w, T.h);
     g.save(); g.strokeStyle = '#4a3f57'; g.lineWidth = 2; g.setLineDash([3, 8]); g.lineCap = 'round'; strokePath(g, [T.route.map(p => [p.x, p.y])]); g.restore();
     const pts = []; for (const [i, p] of T.route.entries()) { if (p.d <= T.shown) pts.push([p.x, p.y]); else { const a = T.route[i - 1], k = (T.shown - a.d) / (p.d - a.d); pts.push([a.x + (p.x - a.x) * k, a.y + (p.y - a.y) * k]); break; } }
-    beamGlow(g, [pts], s * 1.2);
+    const done = T.shown >= end.d; if (!done || T.key !== end) {
+      T.gl.width = T.w / 2; T.gl.height = T.h / 2; const q = T.gl.getContext('2d'); q.scale(.5, .5); beamGlow(q, [pts], s * 1.2); T.key = done ? end : null;
+    }
+    g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(T.gl, 0, 0, T.w, T.h); g.restore();
     for (const p of T.route) if (p.m >= 0) drawBase(g, p.x, p.y, s, false);
     beamCore(g, [pts], s, t); drawSource(g, T.route[0].x, T.route[0].y, s, 0);
     for (const p of T.route) {
@@ -1577,13 +1662,13 @@ function frameMap(t, dt) {
 
 // ---------- Ansichten und Knöpfe ----------
 function show(v) { view = v; $('map').hidden = v !== 'map'; $('game').hidden = v !== 'game'; setPorts(); }
-function goMap() { drag = press = null; view = 'map'; $('map').hidden = false; $('game').hidden = true; for (const T of tracks) T.shown = 0; buildMap(); $('map').scrollTop = 0; }
+function goMap() { run = null; drag = press = null; view = 'map'; $('map').hidden = false; $('game').hidden = true; for (const T of tracks) T.shown = 0; buildMap(); $('map').scrollTop = 0; }
 const goHome = () => X?.kind === 'test' ? openEditor() : goMap();
 const sound = () => { $('wave').style.display = S.snd ? '' : 'none'; $('mute').style.display = S.snd ? 'none' : ''; $('snd').setAttribute('aria-label', S.snd ? 'Ton ausschalten' : 'Ton einschalten'); };
 $('chaps').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) startLevel(+b.dataset.i); };
-$('go').onclick = () => startLevel(+$('go').dataset.i); $('dgo').onclick = startDay;
+$('go').onclick = () => startLevel(+$('go').dataset.i); $('dgo').onclick = startDay; $('bgo').onclick = startBlitz;
 $('home').onclick = goHome; $('undo').onclick = undo; $('again').onclick = restart; $('hint').onclick = hint;
-$('redo').onclick = () => begin(X, true);
+$('redo').onclick = () => X.kind === 'blitz' ? startBlitz() : begin(X, true);
 $('next').onclick = () => X.kind === 'lv' && X.i < LEVELS.length - 1 ? startLevel(X.i + 1) : goHome();
 $('snd').onclick = () => { S.snd = !S.snd; sound(); save(); sfx.turn(); };
 $('wipe').onclick = () => {
@@ -1594,22 +1679,24 @@ $('wipe').onblur = () => { $('wipe').dataset.sure = ''; $('wipe').textContent = 
 
 const ro = new ResizeObserver(() => { if (view === 'game') { layout(); if (light) { const full = shown >= light.len; retrace(); if (full) shown = light.len; } } else placeMap(); });
 ro.observe($('stage')); ro.observe($('mapin'));
-document.fonts?.ready.then(() => view === 'map' && placeMap());
+document.fonts?.addEventListener?.('loadingdone', () => { if (view === 'map') placeMap(); });
 addEventListener('resize', () => { $('panel').style.minHeight = ''; });
 
 let prev = 0;
 function loop(ms) {
-  const dt = Math.min(.05, (ms - prev) / 1000 || .016); prev = ms;
+  requestAnimationFrame(loop);               // zuerst: ein einzelner Fehler hält das Spiel nicht an
+  const real = (ms - prev) / 1000 || .016, dt = Math.min(.05, real); prev = ms;
+  if (view === 'game' && X.kind === 'blitz') blitzTick(Math.min(.5, real));
   if (view === 'game') frameGame(ms / 1000, dt); else frameMap(ms / 1000, dt);
-  requestAnimationFrame(loop);
 }
 function boot(d) {
-  S = clean(load() || d?.S); sound(); if (d?.code) $('codein').value = d.code;
-  if (d?.kind === 'lv' && S.play) startLevel(S.play.lv); else if (d?.kind === 'day' && S.dplay) startDay(); else if (d?.kind === 'edit' || d?.kind === 'test') openEditor(); else goMap();
+  const old = load() || d?.S; S = clean(old); sound(); if (d?.code) $('codein').value = d.code;
+  if (!old) startLevel(0);                   // ganz neu hier: gleich ins erste Level
+  else if (d?.kind === 'lv' && LEVELS[d.i]) startLevel(d.i); else if (d?.kind === 'day') startDay(); else if (d?.kind === 'edit' || d?.kind === 'test') openEditor(); else goMap();
   requestAnimationFrame(loop);
 }
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ S, kind: view === 'game' ? X.kind : '', code: $('codein').value }));
+hot?.snapshot?.(() => ({ S, kind: view === 'game' ? X.kind : '', i: view === 'game' ? X.i : 0, code: $('codein').value }));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 }
 </script>

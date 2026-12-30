@@ -6,6 +6,7 @@ Ein Laser-Rätsel für den Browser von Fast-Shift_J Studios. Drehe Spiegel und v
 - **Portale, halbdurchlässige Spiegel und Türen:** Eine Tür öffnet sich, sobald ihr Schlüsselkristall leuchtet.
 - **Zwei Laser und Schiebewände:** Schiebewände bewegen sich nur auf ihrer Schiene.
 - **Tagesrätsel:** jeden Tag eines, für alle gleich, mit Zähler für Tage in Folge. Der Vorrat umfasst 364 Rätsel und beginnt danach von vorn.
+- **Blitzrunde:** 90 Sekunden, so viele Rätsel wie möglich. Jedes gelöste bringt 10 Sekunden, Überspringen kostet 5.
 - **Editor:** eigene Rätsel bauen, testen und per Code teilen.
 
 ## Spielen
